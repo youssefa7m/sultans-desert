@@ -3,66 +3,99 @@
 (() => {
   "use strict";
   const packages = {
-    "Quad 30 min + Camel 20 min":252,"Quad 1 hour + Camel 20 min":270,
-    "Quad 1 hour + Lunch":315,"Quad 1 hour + Dinner":315,
-    "Quad 1 hour + Camel + Lunch":405,"Quad 1 hour + Camel + Dinner":405,
-    "Camel 20 min + Lunch":225,"Camel 20 min + Dinner":225,
-    "Lunch + Pool":180,"Dinner + Pool":180,"Quad 2 hours + Camel + Lunch":585,
-    "Buggy 1 hour + Camel + Dinner for 2 people":2250
-  };
-  const rates = {"Quad Ride — 30 Minutes":180,"Quad Ride — 1 Hour":198,
-    "Quad Ride — 2 Hours":342,"Camel Ride — 20 Minutes":100,"Camel Ride — 1 Hour":135};
+  "Quad 30 min + Camel 20 min": 320,
+  "Quad 1 hour + Camel 20 min": 340,
+  "Quad 30 min + Lunch": 420,
+  "Quad 1 hour + Lunch": 440,
+  "Quad 30 min + Dinner": 420,
+  "Quad 1 hour + Dinner": 440,
+  "Quad 30 min + Camel + Lunch": 440,
+  "Quad 1 hour + Camel + Lunch": 460,
+  "Quad 30 min + Camel + Dinner": 440,
+  "Quad 1 hour + Camel + Dinner": 460,
+  "Camel 20 min + Lunch": 380,
+  "Camel 20 min + Dinner": 380,
+  "Lunch + Pool": 360,
+  "Dinner + Pool": 360
+};
+  const rates = {"Camel Ride — 20 Minutes":100,"Camel Ride — 1 Hour":135,
+    "Traditional Moroccan Lunch":150,"Moroccan Dinner and Show":180};
+  const quads = {"Quad Ride — 1 Hour":200,"Private Quad Ride — 1 Hour":450,"Private Quad Ride — 2 Hours":550};
+  const buggy = {"Private Standard Buggy — 2 Hours (without transport)":2000,
+    "Private Standard Buggy — 2 Hours (with transport)":2500,
+    "Private Top Buggy — 2 Hours (without transport)":3000,
+    "Private Top Buggy — 2 Hours (with transport)":4000};
+  const isQuad = a => Object.hasOwn(quads,a);
+  const isBuggy = a => Object.hasOwn(buggy,a);
   const el = id => document.getElementById(id);
   const val = id => el(id)?.value?.trim() || "";
   const mad = n => new Intl.NumberFormat("en", {maximumFractionDigits:0}).format(n) + " MAD";
   let signature, requestId;
-  function quote(activity, people, privateMode, transport, option = "") {
+  function quote(activity, people, privateMode, transport, count = Math.ceil(people/2)) {
     const rows = [], pending = [];
     if (!activity || !Number.isInteger(people) || people < 1 || people > 30)
-      return {rows, pending:["Select an experience and a valid number of guests."], total:null, subtotal:0};
-    const isPack = Object.hasOwn(packages, activity);
-    const base = activity.replace(/^Private /, "").replace(/ \((?:with|without) transport\)$/, "");
-    const namedPrivate = /^Private /.test(activity);
-    privateMode = privateMode || namedPrivate;
-    const camel = /^Camel Ride/.test(base), quad = /^Quad Ride/.test(base);
+      return {rows,pending:["Select an experience and a valid number of guests."],total:null,subtotal:0};
+    privateMode = privateMode || /^Private /.test(activity);
+    const isPack=Object.hasOwn(packages,activity);
+    const base=activity.replace(/^Private /,"");
     if (isPack) {
-      if (activity.startsWith("Buggy")) {
-        if (people === 2) rows.push(["Package for 2 people", packages[activity]]);
-        else pending.push("Buggy package price for this group size");
-      } else rows.push([people + " guests × " + mad(packages[activity]), packages[activity]*people]);
-      if (privateMode) pending.push("Exclusive private package supplement");
-      if (transport === "outside") pending.push("Pickup outside the free 7 km area");
-      else if (transport === "included") rows.push(["Eligible package pickup & return", 0]);
+      rows.push([people+" guests × "+mad(packages[activity]),people*packages[activity]]);
+      if(people===1) pending.push("Solo package rate and pickup");
+      if(privateMode) pending.push("Exclusive private package supplement");
+      if(transport==="outside") pending.push("Pickup outside the free 7 km area");
+      else if(transport==="included") rows.push(["Eligible shared package pickup & return",0]);
+    } else if(isBuggy(activity)) {
+      if(people>2) pending.push("Additional buggies for more than 2 guests");
+      else rows.push(["1 buggy, up to 2 guests · "+(activity.includes("(with transport)")?"transport included":"without transport"),buggy[activity]]);
+      if(transport==="outside")pending.push("Transport outside Marrakech to confirm");
     } else {
-      if (Object.hasOwn(rates,base)) {
-        if (quad && /2 people sharing one quad/i.test(option)) pending.push("Shared-quad activity price");
-        else rows.push([people + " guests × " + mad(rates[base]),rates[base]*people]);
+      if(isQuad(activity)) {
+        let unit=quads[activity];
+        if(privateMode&&activity==="Quad Ride — 1 Hour")unit=450;
+        count=Number(count);
+        if(!Number.isInteger(count)||count<Math.ceil(people/2)||count>people) pending.push("Number of quads");
+        else rows.push([count+" quad"+(count===1?"":"s")+" × "+mad(unit),count*unit]);
+      } else if(/^Camel Ride/.test(base)) {
+        const unit=privateMode?(base.includes("20 Minutes")?150:180):rates[base];
+        if(Number.isFinite(unit))rows.push([people+" guests × "+mad(unit),people*unit]);
+        else pending.push("Camel price");
+      } else if(Object.hasOwn(rates,activity)) {
+        rows.push([people+" guests × "+mad(rates[activity]),people*rates[activity]]);
+        if(privateMode)pending.push("Exclusive private experience supplement");
       } else pending.push("Activity price");
-      if (camel && privateMode) {
-        const noTransport = activity.endsWith("(without transport)");
-        const withTransport = activity.endsWith("(with transport)");
-        const wantsTransport = withTransport || (!noTransport && transport !== "none");
-        rows.push([wantsTransport ? "Private camel + round-trip transport" : "Private camel supplement", wantsTransport ? 400 : 150]);
-        if (transport === "outside") pending.push("Pickup outside Marrakech; transport price to confirm");
-      } else {
-        if (privateMode) {
-          if (quad && /(?:1 Hour|2 Hours)$/.test(base)) rows.push(["Private quad supplement",700]);
-          else pending.push("Private tour supplement");
-        }
-        if (transport === "paid" || transport === "outside") rows.push(["Round-trip transport",300]);
-        if (transport === "outside") pending.push("Pickup outside Marrakech; transport price to confirm");
+      if(transport==="paid"||transport==="outside"){
+        if(activity==="Hot Air Balloon Ride"||people>18||transport==="outside") pending.push("Transport price to confirm");
+        else rows.push(["Private round-trip transport",people<=8?500:950]);
       }
     }
-    const subtotal = rows.reduce((sum, row) => sum + row[1],0);
-    return {rows,pending,subtotal,total:pending.length ? null : subtotal};
+    const subtotal=rows.reduce((sum,row)=>sum+row[1],0);
+    return {rows,pending,subtotal,total:pending.length?null:subtotal};
+  }
+  function quadCount(){
+    const count=Number(val("quad-count")),people=Number(val("people"));
+    return count||Math.ceil(people/2);
+  }
+  function updateCount(reset=false){
+    const activity=val("activity"),people=Number(val("people")),field=el("quad-count-field"),input=el("quad-count");
+    if(!field||!input)return;
+    const enabled=isQuad(activity)&&Number.isInteger(people)&&people>=1&&people<=30;
+    field.hidden=!enabled;input.disabled=!enabled;
+    if(!enabled)return;
+    const old=Number(input.value), min=Math.ceil(people/2),max=people;
+    const key=min+":"+max;
+    if(input.dataset.range!==key||reset){
+      input.replaceChildren(...Array.from({length:max-min+1},(_,i)=>{const o=document.createElement("option");o.value=min+i;o.textContent=(min+i)+" quad"+(min+i===1?"":"s");return o;}));
+      input.dataset.range=key;
+      if(!reset&&old>=min&&old<=max)input.value=String(old);
+    }
   }
   function snapshot() {
     const activity = val("activity"), people = Number(val("people"));
     const mode = el("tour-private")?.checked || /^Private /.test(activity) ? "Private" : "Shared / Group";
     const transport = val("booking-transport");
-    const option = val("selected-card-option");
+    const option = isQuad(activity) ? quadCount()+" quad"+(quadCount()===1?"":"s")+" (up to 2 guests per quad)" : isBuggy(activity) ? "1 buggy for up to 2 guests" : (Object.hasOwn(packages,activity)&&activity.startsWith("Quad") ? "Shared quads: up to 2 guests per quad" : val("selected-card-option"));
     const selectedTransport = el("booking-transport")?.selectedOptions[0]?.textContent.trim() || "Not specified";
-    const q = quote(activity,people,mode==="Private",transport,option);
+    const q = quote(activity,people,mode==="Private",transport,quadCount());
     const result = {name:val("customer-name"),phone:val("customer-phone"),activity,people,mode,
       date:val("date"),option,transport,transportLabel:selectedTransport,notes:val("notes"),
       consent:!!el("review-followup-consent")?.checked,quote:q};
@@ -75,7 +108,7 @@
   }
   function valid(s) {
     return el("booking-form").reportValidity() && s.name.length >= 2 &&
-      s.phone.replace(/\D/g,"").length >= 8 && s.activity && /^\d{4}-\d{2}-\d{2}$/.test(s.date) &&
+      s.phone.replace(/\D/g,"").length >= 8 && s.phone.replace(/\D/g,"").length <= 15 && s.activity && /^\d{4}-\d{2}-\d{2}$/.test(s.date) &&
       Number.isInteger(s.people) && s.people>=1 && s.people<=30;
   }
   function updateTransport(reset) {
@@ -83,10 +116,10 @@
     if (!transport) return;
     const previous=transport.value;
     let options;
-    if (activity.endsWith("(without transport)")) options=[["none","No pickup — private camel only"]];
-    else if (activity.endsWith("(with transport)")) options=[["paid","Round-trip transport included in private camel supplement"],["outside","Outside Marrakech — confirm transport"]];
+    if (isBuggy(activity) && activity.endsWith("(without transport)")) options=[["none","No pickup — buggy only"]];
+    else if (isBuggy(activity) && activity.endsWith("(with transport)")) options=[["paid","Round-trip transport included in buggy price"],["outside","Outside Marrakech — confirm transport"]];
     else if (Object.hasOwn(packages,activity)) options=[["included","Pickup & return within 7 km of Koutoubia (included)"],["none","I will meet you at the meeting point"],["outside","Pickup outside the 7 km area — confirm price"]];
-    else options=[["none","No transport — I will make my own way"],["paid","Round-trip transport from Marrakech"],["outside","Outside Marrakech — confirm transport"]];
+    else options=[["none","No transport — I will make my own way"],["paid","Private round-trip transport from Marrakech"],["outside","Outside Marrakech — confirm transport"]];
     const key=JSON.stringify(options);
     if (transport.dataset.options!==key) {
       transport.replaceChildren(...options.map(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;return o;}));
@@ -94,10 +127,11 @@
       if (!reset && options.some(([v])=>v===previous)) transport.value=previous;
     } else if(reset) transport.selectedIndex=0;
     transport.disabled = options.length===1;
-    refresh();
+    updateCount(reset);refresh();
   }
   function refresh() {
-    const q=quote(val("activity"),Number(val("people")),!!el("tour-private")?.checked,val("booking-transport"),val("selected-card-option"));
+    updateCount();
+    const q=quote(val("activity"),Number(val("people")),!!el("tour-private")?.checked,val("booking-transport"),quadCount());
     el("booking-price").textContent=q.total===null ? (q.rows.length ? mad(q.subtotal)+" + quote" : "Price to confirm") : mad(q.total);
     el("booking-price-label").textContent=q.total===null ? "Known subtotal / quote" : "Estimated total to pay on arrival";
     const list=el("booking-price-lines");

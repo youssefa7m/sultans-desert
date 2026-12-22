@@ -83,7 +83,7 @@ document.addEventListener("DOMContentLoaded", () => {
       "Tour type: " + tourMode(),
       "Preferred date: " + date,
       "Number of people: " + people,
-      "Duration / option: " + ([value("selected-card-option"), duration !== "Tell me available options" ? duration : ""].filter(Boolean).join("; ") || "Not specified"),
+      "Duration / option: " + (request.option || "Not specified"),
       "Transport: " + request.transportLabel,
       "Estimated amount: " + request.amount,
       "Pickup area / requests: " + (notes || "Not specified"),
@@ -118,34 +118,6 @@ document.addEventListener("DOMContentLoaded", () => {
         ?.scrollIntoView({ behavior: "smooth" });
     });
   });
-
-  document.getElementById("quad-book-button")
-    ?.addEventListener("click", () => {
-      const duration = value("quad-duration");
-      const experience = /^30\b/.test(duration) ? "Quad Ride — 30 Minutes" : /^2\b/.test(duration) ? "Quad Ride — 2 Hours" : "Quad Ride — 1 Hour";
-      fillBooking(experience, duration + "; " + value("quad-sharing"), "group");
-
-      document.getElementById("booking")
-        ?.scrollIntoView({ behavior: "smooth" });
-    });
-
-  document.getElementById("buggy-book-button")
-    ?.addEventListener("click", () => {
-      const duration = value("buggy-duration");
-      fillBooking(/^2\b/.test(duration) ? "Buggy Ride — 2 Hours" : "Buggy Ride — 1 Hour", duration, "group");
-
-      document.getElementById("booking")
-        ?.scrollIntoView({ behavior: "smooth" });
-    });
-
-  document.getElementById("camel-book-button")
-    ?.addEventListener("click", () => {
-      const duration = value("camel-duration");
-      fillBooking(/^20\b/.test(duration) ? "Camel Ride — 20 Minutes" : "Camel Ride — 1 Hour", duration, "group");
-
-      document.getElementById("booking")
-        ?.scrollIntoView({ behavior: "smooth" });
-    });
 
   function sendEmail(message) {
     const subject = "Sultans Desert Booking Request";
@@ -1100,7 +1072,7 @@ document.addEventListener("DOMContentLoaded", () => {
       activity_name: activity,
       requested_date: requestedDate,
       party_size: partySize,
-      pickup_notes: [notes, "Booking reference: " + request.reference, "Transport: " + request.transportLabel, "Estimated amount: " + request.amount].join("\n"),
+      pickup_notes: [notes, request.option ? "Vehicle/option: " + request.option : "", "Booking reference: " + request.reference, "Transport: " + request.transportLabel, "Estimated amount: " + request.amount].join("\n"),
       review_opt_in: consentCheckbox.checked
     };
 
