@@ -19,6 +19,28 @@ document.addEventListener("DOMContentLoaded", () => {
   const value = (id) =>
     document.getElementById(id)?.value?.trim() || "";
 
+  const groupChoice = document.getElementById("tour-group");
+  const privateChoice = document.getElementById("tour-private");
+  const lockedNote = document.getElementById("tour-locked-note");
+
+  function updateTourChoice(activity, explicitMode) {
+    if (!groupChoice || !privateChoice) return;
+    const locked = /^Private /i.test(activity || "");
+    const wasLocked = groupChoice.disabled;
+    groupChoice.disabled = locked;
+    if (locked) privateChoice.checked = true;
+    else if (explicitMode === "private") privateChoice.checked = true;
+    else if (explicitMode === "group" || wasLocked) groupChoice.checked = true;
+    if (lockedNote) lockedNote.hidden = !locked;
+  }
+
+  function tourMode() {
+    return privateChoice?.checked || /^Private /i.test(value("activity"))
+      ? "Private" : "Shared / Group";
+  }
+
+  document.getElementById("activity")?.addEventListener("change", () => updateTourChoice(value("activity")));
+
   function bookingDetails() {
     const name = value("customer-name");
     const phone = value("customer-phone");
@@ -41,6 +63,7 @@ document.addEventListener("DOMContentLoaded", () => {
       "Full name: " + name,
       "Phone / WhatsApp: " + phone,
       "Activity: " + activity,
+      "Tour type: " + tourMode(),
       "Preferred date: " + date,
       "Number of people: " + people,
       "Duration / option: " + (duration || "Not specified"),
@@ -51,12 +74,13 @@ document.addEventListener("DOMContentLoaded", () => {
     ].join("\n");
   }
 
-  function fillBooking(activity, option) {
+  function fillBooking(activity, option, explicitMode) {
     const activityField = document.getElementById("activity");
     const notesField = document.getElementById("notes");
 
     if (activityField && Array.from(activityField.options).some((item) => item.value === activity)) {
       activityField.value = activity;
+      updateTourChoice(activity, explicitMode);
     }
 
     if (option && notesField) {
@@ -67,12 +91,14 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  const preselected = new URLSearchParams(window.location.search).get("experience");
-  if (preselected) fillBooking(preselected);
+  const bookingParams = new URLSearchParams(window.location.search);
+  const preselected = bookingParams.get("experience");
+  if (preselected) fillBooking(preselected, "", bookingParams.get("tour"));
+  else updateTourChoice(value("activity"));
 
   document.querySelectorAll(".book").forEach((button) => {
     button.addEventListener("click", () => {
-      fillBooking(button.dataset.package || "");
+      fillBooking(button.dataset.package || "", "", button.dataset.tourMode || "group");
 
       document.getElementById("booking")
         ?.scrollIntoView({ behavior: "smooth" });
@@ -83,7 +109,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ?.addEventListener("click", () => {
       const duration = value("quad-duration");
       const experience = /^30\b/.test(duration) ? "Quad Ride — 30 Minutes" : /^2\b/.test(duration) ? "Quad Ride — 2 Hours" : "Quad Ride — 1 Hour";
-      fillBooking(experience, duration + "; " + value("quad-sharing"));
+      fillBooking(experience, duration + "; " + value("quad-sharing"), "group");
 
       document.getElementById("booking")
         ?.scrollIntoView({ behavior: "smooth" });
@@ -92,7 +118,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("buggy-book-button")
     ?.addEventListener("click", () => {
       const duration = value("buggy-duration");
-      fillBooking(/^2\b/.test(duration) ? "Buggy Ride — 2 Hours" : "Buggy Ride — 1 Hour", duration);
+      fillBooking(/^2\b/.test(duration) ? "Buggy Ride — 2 Hours" : "Buggy Ride — 1 Hour", duration, "group");
 
       document.getElementById("booking")
         ?.scrollIntoView({ behavior: "smooth" });
@@ -101,7 +127,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("camel-book-button")
     ?.addEventListener("click", () => {
       const duration = value("camel-duration");
-      fillBooking(/^20\b/.test(duration) ? "Camel Ride — 20 Minutes" : "Camel Ride — 1 Hour", duration);
+      fillBooking(/^20\b/.test(duration) ? "Camel Ride — 20 Minutes" : "Camel Ride — 1 Hour", duration, "group");
 
       document.getElementById("booking")
         ?.scrollIntoView({ behavior: "smooth" });
@@ -1036,7 +1062,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const activity = value("activity");
     const requestedDate = value("date");
     const partySize = Number(value("people"));
-    const notes = value("notes");
+    const privateRequested = document.getElementById("tour-private")?.checked || /^Private /i.test(activity);
+    const notes = ["Tour type: " + (privateRequested ? "Private" : "Shared / Group"), value("notes")].filter(Boolean).join("\n");
 
     if (
       name.length < 2 ||
