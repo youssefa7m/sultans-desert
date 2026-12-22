@@ -5,7 +5,7 @@
    WITH PHOTO REMOVE BUTTON
 ========================================= */
 
-const WHATSAPP_NUMBER = "212660733375";
+const WHATSAPP_NUMBER = "212640140173";
 const BOOKING_EMAIL = "sultansdesert@gmail.com";
 
 /* =========================================
@@ -55,7 +55,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const activityField = document.getElementById("activity");
     const notesField = document.getElementById("notes");
 
-    if (activityField) activityField.value = activity;
+    if (activityField && Array.from(activityField.options).some((item) => item.value === activity)) {
+      activityField.value = activity;
+    }
 
     if (option && notesField) {
       notesField.value = [
@@ -64,6 +66,9 @@ document.addEventListener("DOMContentLoaded", () => {
       ].filter(Boolean).join("\n");
     }
   }
+
+  const preselected = new URLSearchParams(window.location.search).get("experience");
+  if (preselected) fillBooking(preselected);
 
   document.querySelectorAll(".book").forEach((button) => {
     button.addEventListener("click", () => {
@@ -76,10 +81,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.getElementById("quad-book-button")
     ?.addEventListener("click", () => {
-      fillBooking(
-        "Quad Ride",
-        value("quad-duration") + "; " + value("quad-sharing")
-      );
+      const duration = value("quad-duration");
+      const experience = /^30\b/.test(duration) ? "Quad Ride — 30 Minutes" : /^2\b/.test(duration) ? "Quad Ride — 2 Hours" : "Quad Ride — 1 Hour";
+      fillBooking(experience, duration + "; " + value("quad-sharing"));
 
       document.getElementById("booking")
         ?.scrollIntoView({ behavior: "smooth" });
@@ -87,7 +91,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.getElementById("buggy-book-button")
     ?.addEventListener("click", () => {
-      fillBooking("Buggy Ride", value("buggy-duration"));
+      const duration = value("buggy-duration");
+      fillBooking(/^2\b/.test(duration) ? "Buggy Ride — 2 Hours" : "Buggy Ride — 1 Hour", duration);
 
       document.getElementById("booking")
         ?.scrollIntoView({ behavior: "smooth" });
@@ -95,7 +100,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.getElementById("camel-book-button")
     ?.addEventListener("click", () => {
-      fillBooking("Camel Ride", value("camel-duration"));
+      const duration = value("camel-duration");
+      fillBooking(/^20\b/.test(duration) ? "Camel Ride — 20 Minutes" : "Camel Ride — 1 Hour", duration);
 
       document.getElementById("booking")
         ?.scrollIntoView({ behavior: "smooth" });

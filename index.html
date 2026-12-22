@@ -11,6 +11,9 @@
 <link rel="icon" type="image/png" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon-180.png">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="package.css">
+<link rel="stylesheet" href="activity-gallery.css">
+<link rel="stylesheet" href="desert-edition.css">
 
 <style>
 .language-picker {
@@ -276,7 +279,7 @@ html[dir="rtl"] .section-head {
 </style>
 </head>
 
-<body>
+<body class="desert-edition">
 
 <header class="top">
   <a class="brand" href="#home"
@@ -290,7 +293,8 @@ html[dir="rtl"] .section-head {
   <nav aria-label="Main navigation">
     <a href="#packs">Packages</a>
     <a href="#activities">Activities</a>
-    <a href="#booking">Book now</a>
+    <a href="#gallery">Gallery</a>
+    <a href="#reviews">Reviews</a>
     <a href="about.html">About Us</a>
   </nav>
 
@@ -307,20 +311,24 @@ html[dir="rtl"] .section-head {
     </select>
   </label>
 
+  <details class="mobile-menu">
+    <summary aria-label="Open navigation"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+    <nav aria-label="Mobile navigation"><a href="#packs">Packages</a><a href="#activities">Activities</a><a href="#gallery">Gallery</a><a href="#reviews">Reviews</a><a href="about.html">About Us</a></nav>
+  </details>
   <a class="smallbook" href="#booking">
     BOOK NOW ↗
   </a>
 </header>
 
-<main>
+<main id="main-content">
 
 <!-- HERO -->
 <section class="hero" id="home">
   <img class="hero-photo"
-       src="./quad-hero.png"
-       alt="Quad biking in Agafay Desert at sunset"
+       src="./sd-media-camel-caravan.webp" srcset="./sd-media-camel-caravan-sm.webp 560w, ./sd-media-camel-caravan.webp 1280w" sizes="100vw"
+       alt="Camel caravan crossing the Agafay landscape"
        fetchpriority="high"
-       onerror="this.onerror=null;this.src='./agafay-cover.png';">
+       >
 
   <div class="shade"></div>
 
@@ -329,16 +337,14 @@ html[dir="rtl"] .section-head {
       MARRAKECH · AGAFAY DESERT · MOROCCO
     </p>
 
-    <h1>SULTANS<br><i>DESERT</i></h1>
+    <h1>Explore Agafay.<br><i>Stay for sunset.</i></h1>
 
     <p class="hero-tagline">
-      Your Desert Adventure Starts Here.
+      Quad rides, camel trails &amp; dinner under the stars.
     </p>
 
     <p>
-      Discover quad biking, buggy adventures,
-      camel rides and authentic Moroccan hospitality
-      in the Agafay Desert.
+      From rocky trails to a Moroccan dinner at camp. Choose your own desert adventure from Marrakech.
     </p>
 
     <div class="hero-actions">
@@ -359,6 +365,13 @@ html[dir="rtl"] .section-head {
 </section>
 
 <!-- INTRO -->
+<div class="experience-rail" aria-label="Find an experience">
+  <a href="#quad-activity"><span aria-hidden="true">01</span>Quad <b aria-hidden="true">↗</b></a>
+  <a href="#buggy-activity"><span aria-hidden="true">02</span>Buggy <b aria-hidden="true">↗</b></a>
+  <a href="#camel-activity"><span aria-hidden="true">03</span>Camel rides <b aria-hidden="true">↗</b></a>
+  <a href="#dinner-activity"><span aria-hidden="true">04</span>Dinner &amp; show <b aria-hidden="true">↗</b></a>
+  <a href="#balloon-activity"><span aria-hidden="true">05</span>Balloon <b aria-hidden="true">↗</b></a>
+</div>
 <section class="intro">
   <p class="eyebrow">
     YOUR MOROCCAN ADVENTURE
@@ -384,7 +397,7 @@ html[dir="rtl"] .section-head {
       <h2>Our Adventure Packages</h2>
     </div>
     <p class="transport">
-      ✦ Ask us to confirm Marrakech pickup
+      Free pickup within 7 km of Koutoubia for eligible hotels and riads
     </p>
   </div>
 
@@ -398,8 +411,8 @@ html[dir="rtl"] .section-head {
   <div class="cards">
 
     <article class="card">
-      <img src="quad-ride.jpeg"
-           alt="Quad biking in Agafay Desert"
+      <img src="sd-media-quad-trail-sm.webp"
+           alt="Quad riders on a dusty trail"
            loading="lazy">
       <div class="card-content">
         <span class="tag">QUICK ADVENTURE</span>
@@ -417,12 +430,13 @@ html[dir="rtl"] .section-head {
                 data-package="Quad 30 min + Camel 20 min">
           BOOK THIS PACK ↗
         </button>
+        <a class="pack-detail-link" href="package-quad-30-min-plus-camel-20-min.html">Package details</a>
       </div>
     </article>
 
     <article class="card">
-      <img src="quad-group.jpg"
-           alt="Guided quad ride"
+      <img src="sd-media-quad-trail-sm.webp"
+           alt="Quad riders on a dusty trail"
            loading="lazy">
       <div class="card-content">
         <span class="tag">POPULAR CHOICE</span>
@@ -440,12 +454,13 @@ html[dir="rtl"] .section-head {
                 data-package="Quad 1 hour + Camel 20 min">
           BOOK THIS PACK ↗
         </button>
+        <a class="pack-detail-link" href="package-quad-1-hour-plus-camel-20-min.html">Package details</a>
       </div>
     </article>
 
     <article class="card">
-      <img src="moroccan-lunch.jpg"
-           alt="Moroccan lunch"
+      <img src="sd-media-lunch-table-sm.webp"
+           alt="Moroccan lunch, tagine and salads"
            loading="lazy">
       <div class="card-content">
         <span class="tag">ADVENTURE + LUNCH</span>
@@ -463,12 +478,13 @@ html[dir="rtl"] .section-head {
                 data-package="Quad 1 hour + Lunch">
           BOOK THIS PACK ↗
         </button>
+        <a class="pack-detail-link" href="package-quad-1-hour-plus-lunch.html">Package details</a>
       </div>
     </article>
 
     <article class="card">
-      <img src="desert-evening.jpg"
-           alt="Moroccan dinner in the desert"
+      <img src="sd-media-dinner-tagine-sm.webp"
+           alt="Traditional Moroccan tagine"
            loading="lazy">
       <div class="card-content">
         <span class="tag">EVENING EXPERIENCE</span>
@@ -486,12 +502,13 @@ html[dir="rtl"] .section-head {
                 data-package="Quad 1 hour + Dinner">
           BOOK THIS PACK ↗
         </button>
+        <a class="pack-detail-link" href="package-quad-1-hour-plus-dinner.html">Package details</a>
       </div>
     </article>
 
     <article class="card">
-      <img src="moroccan-lunch.jpg"
-           alt="Quad camel and lunch"
+      <img src="sd-media-lunch-table-sm.webp"
+           alt="Moroccan lunch, tagine and salads"
            loading="lazy">
       <div class="card-content">
         <span class="tag">COMPLETE ADVENTURE</span>
@@ -509,12 +526,13 @@ html[dir="rtl"] .section-head {
                 data-package="Quad 1 hour + Camel + Lunch">
           BOOK THIS PACK ↗
         </button>
+        <a class="pack-detail-link" href="package-quad-1-hour-plus-camel-plus-lunch.html">Package details</a>
       </div>
     </article>
 
     <article class="card">
-      <img src="desert-evening.jpg"
-           alt="Quad camel and dinner"
+      <img src="sd-media-dinner-tagine-sm.webp"
+           alt="Traditional Moroccan tagine"
            loading="lazy">
       <div class="card-content">
         <span class="tag">SUNSET & DINNER</span>
@@ -532,12 +550,13 @@ html[dir="rtl"] .section-head {
                 data-package="Quad 1 hour + Camel + Dinner">
           BOOK THIS PACK ↗
         </button>
+        <a class="pack-detail-link" href="package-quad-1-hour-plus-camel-plus-dinner.html">Package details</a>
       </div>
     </article>
 
     <article class="card">
-      <img src="camel-ride.jpg"
-           alt="Camel ride"
+      <img src="sd-media-camel-caravan-sm.webp"
+           alt="Camel caravan crossing the desert"
            loading="lazy">
       <div class="card-content">
         <span class="tag">CULTURE & CUISINE</span>
@@ -555,12 +574,13 @@ html[dir="rtl"] .section-head {
                 data-package="Camel 20 min + Lunch">
           BOOK THIS PACK ↗
         </button>
+        <a class="pack-detail-link" href="package-camel-20-min-plus-lunch.html">Package details</a>
       </div>
     </article>
 
     <article class="card">
-      <img src="desert-evening.jpg"
-           alt="Camel ride and dinner"
+      <img src="sd-media-dinner-tagine-sm.webp"
+           alt="Traditional Moroccan tagine"
            loading="lazy">
       <div class="card-content">
         <span class="tag">DESERT EVENING</span>
@@ -578,12 +598,13 @@ html[dir="rtl"] .section-head {
                 data-package="Camel 20 min + Dinner">
           BOOK THIS PACK ↗
         </button>
+        <a class="pack-detail-link" href="package-camel-20-min-plus-dinner.html">Package details</a>
       </div>
     </article>
 
     <article class="card">
-      <img src="desert-pool.jpg"
-           alt="Swimming pool in Agafay"
+      <img src="sd-media-pool-camp-sm.webp"
+           alt="Pool terrace and desert scenery"
            loading="lazy">
       <div class="card-content">
         <span class="tag">RELAX & UNWIND</span>
@@ -601,12 +622,13 @@ html[dir="rtl"] .section-head {
                 data-package="Lunch + Pool">
           BOOK THIS PACK ↗
         </button>
+        <a class="pack-detail-link" href="package-lunch-plus-pool.html">Package details</a>
       </div>
     </article>
 
     <article class="card">
-      <img src="desert-pool.jpg"
-           alt="Pool and dinner"
+      <img src="sd-media-pool-camp-sm.webp"
+           alt="Pool terrace and desert scenery"
            loading="lazy">
       <div class="card-content">
         <span class="tag">DINNER & RELAXATION</span>
@@ -624,12 +646,13 @@ html[dir="rtl"] .section-head {
                 data-package="Dinner + Pool">
           BOOK THIS PACK ↗
         </button>
+        <a class="pack-detail-link" href="package-dinner-plus-pool.html">Package details</a>
       </div>
     </article>
 
     <article class="card">
-      <img src="quad-ride.jpeg"
-           alt="Quad adventure"
+      <img src="sd-media-quad-trail-sm.webp"
+           alt="Quad riders on a dusty trail"
            loading="lazy">
       <div class="card-content">
         <span class="tag">EXTENDED ADVENTURE</span>
@@ -647,13 +670,12 @@ html[dir="rtl"] .section-head {
                 data-package="Quad 2 hours + Camel + Lunch">
           BOOK THIS PACK ↗
         </button>
+        <a class="pack-detail-link" href="package-quad-2-hours-plus-camel-plus-lunch.html">Package details</a>
       </div>
     </article>
 
     <article class="card">
-      <img src="buggy-new.png"
-           alt="Buggy in Agafay Desert"
-           loading="lazy">
+      <div class="balloon-card-cover buggy-cover" aria-hidden="true"><span>Buggy adventures</span></div>
       <div class="card-content">
         <span class="tag">OFF-ROAD ADVENTURE</span>
         <h3>Buggy + Camel + Dinner</h3>
@@ -670,6 +692,7 @@ html[dir="rtl"] .section-head {
                 data-package="Buggy 1 hour + Camel + Dinner for 2 people">
           BOOK THIS PACK ↗
         </button>
+        <a class="pack-detail-link" href="package-buggy-1-hour-plus-camel-plus-dinner-for-2-people.html">Package details</a>
       </div>
     </article>
 
@@ -687,9 +710,9 @@ html[dir="rtl"] .section-head {
 
   <div class="cards">
 
-    <article class="card">
-      <img src="quad-ride.jpeg"
-           alt="Quad biking"
+    <article class="card" id="quad-activity">
+      <img src="sd-media-quad-trail-sm.webp"
+           alt="Quad riders on a dusty trail"
            loading="lazy">
       <div class="card-content">
         <span class="tag">
@@ -733,10 +756,8 @@ html[dir="rtl"] .section-head {
       </div>
     </article>
 
-    <article class="card">
-      <img src="buggy-new.png"
-           alt="Buggy ride"
-           loading="lazy">
+    <article class="card" id="buggy-activity">
+      <div class="balloon-card-cover buggy-cover" aria-hidden="true"><span>Buggy adventures</span></div>
       <div class="card-content">
         <span class="tag">
           OFF-ROAD ADVENTURE
@@ -772,9 +793,9 @@ html[dir="rtl"] .section-head {
       </div>
     </article>
 
-    <article class="card">
-      <img src="camel-ride.jpg"
-           alt="Camel ride"
+    <article class="card" id="camel-activity">
+      <img src="sd-media-camel-caravan-sm.webp"
+           alt="Camel caravan crossing the desert"
            loading="lazy">
       <div class="card-content">
         <span class="tag">
@@ -806,8 +827,8 @@ html[dir="rtl"] .section-head {
     </article>
 
     <article class="card">
-      <img src="moroccan-lunch.jpg"
-           alt="Traditional lunch"
+      <img src="sd-media-lunch-table-sm.webp"
+           alt="Moroccan lunch, tagine and salads"
            loading="lazy">
       <div class="card-content">
         <span class="tag">
@@ -825,9 +846,9 @@ html[dir="rtl"] .section-head {
       </div>
     </article>
 
-    <article class="card">
-      <img src="desert-evening.jpg"
-           alt="Dinner in Agafay"
+    <article class="card" id="dinner-activity">
+      <img src="sd-media-dinner-tagine-sm.webp"
+           alt="Traditional Moroccan tagine"
            loading="lazy">
       <div class="card-content">
         <span class="tag">
@@ -845,9 +866,20 @@ html[dir="rtl"] .section-head {
       </div>
     </article>
 
+    <article class="card" id="balloon-activity">
+      <div class="balloon-card-cover" aria-hidden="true"><span>Sunrise flight</span></div>
+      <div class="card-content">
+        <span class="tag">SUNRISE EXPERIENCE</span>
+        <h3>Hot Air Balloon Ride</h3>
+        <p>Start the day with a sunrise balloon flight near Marrakech and breakfast. Ask us to confirm the flight, pickup and price for your date.</p>
+        <button class="button dark book" data-package="Hot Air Balloon Ride">REQUEST BOOKING</button>
+        <a class="pack-detail-link" href="package-hot-air-balloon-ride.html">Activity details</a>
+      </div>
+    </article>
+
     <article class="card">
-      <img src="desert-pool.jpg"
-           alt="Pool access"
+      <img src="sd-media-pool-camp-sm.webp"
+           alt="Pool terrace and desert scenery"
            loading="lazy">
       <div class="card-content">
         <span class="tag">RELAXATION</span>
@@ -866,17 +898,47 @@ html[dir="rtl"] .section-head {
   </div>
 </section>
 
-<!-- SULTANS DESERT BANNER -->
-<section class="desert-banner"
-         aria-label="Sultans Desert adventures">
-  <img
-    src="./sultans-desert-banner.png"
-    alt="Sultans Desert adventures in Agafay"
-    loading="lazy"
-    width="1536"
-    height="1024"
-  >
+<section id="gallery" class="activity-gallery" aria-labelledby="activity-gallery-title">
+  <header class="gallery-intro">
+    <p class="eyebrow">SULTANS DESERT · PHOTO GALLERY</p>
+    <h2 id="activity-gallery-title">Agafay in pictures</h2>
+    <p>Explore real desert moments, from trails and traditional meals to evenings under the stars.</p>
+  </header>
+<div class="gallery-filters" role="group" aria-label="Filter photos">
+  <button type="button" data-gallery-filter="all" aria-pressed="true">All</button>
+  <button type="button" data-gallery-filter="quad" aria-pressed="false">Quad</button>
+  <button type="button" data-gallery-filter="camel" aria-pressed="false">Camel ride</button>
+  <button type="button" data-gallery-filter="buggy" aria-pressed="false">Buggy</button>
+  <button type="button" data-gallery-filter="pool" aria-pressed="false">Pool</button>
+  <button type="button" data-gallery-filter="lunch" aria-pressed="false">Lunch</button>
+  <button type="button" data-gallery-filter="dinner" aria-pressed="false">Dinner</button>
+  <button type="button" data-gallery-filter="fire" aria-pressed="false">Fire show</button>
+  </div>
+  <p id="gallery-count" class="gallery-count" role="status" aria-live="polite"></p>
+  <p id="gallery-empty" class="gallery-empty" hidden>More photos are coming soon. <a href="#buggy-activity">Explore buggy experiences ↗</a></p>
+  <div class="activity-gallery-grid">
+  <button type="button" class="activity-gallery-photo" data-gallery-category="quad" data-large="sd-media-quad-trail.webp" aria-label="Enlarge: Quad riders on a dusty trail"><img src="sd-media-quad-trail-sm.webp" alt="Quad riders on a dusty trail" loading="lazy" decoding="async"><span>Quad</span></button>
+  <button type="button" class="activity-gallery-photo" data-gallery-category="camel" data-large="sd-media-camel-caravan.webp" aria-label="Enlarge: Camel caravan crossing the desert"><img src="sd-media-camel-caravan-sm.webp" alt="Camel caravan crossing the desert" loading="lazy" decoding="async"><span>Camel ride</span></button>
+  <button type="button" class="activity-gallery-photo" data-gallery-category="camel" data-large="sd-media-camel-landscape.webp" aria-label="Enlarge: Camel ride against the rocky hills"><img src="sd-media-camel-landscape-sm.webp" alt="Camel ride against the rocky hills" loading="lazy" decoding="async"><span>Camel ride</span></button>
+  <button type="button" class="activity-gallery-photo" data-gallery-category="camel" data-large="sd-media-camel-view.webp" aria-label="Enlarge: View from a camel ride"><img src="sd-media-camel-view-sm.webp" alt="View from a camel ride" loading="lazy" decoding="async"><span>Camel ride</span></button>
+  <button type="button" class="activity-gallery-photo" data-gallery-category="pool" data-large="sd-media-pool-camp.webp" aria-label="Enlarge: Pool terrace and desert scenery"><img src="sd-media-pool-camp-sm.webp" alt="Pool terrace and desert scenery" loading="lazy" decoding="async"><span>Pool</span></button>
+  <button type="button" class="activity-gallery-photo" data-gallery-category="lunch" data-large="sd-media-lunch-table.webp" aria-label="Enlarge: Moroccan lunch, tagine and salads"><img src="sd-media-lunch-table-sm.webp" alt="Moroccan lunch, tagine and salads" loading="lazy" decoding="async"><span>Lunch</span></button>
+  <button type="button" class="activity-gallery-photo" data-gallery-category="dinner" data-large="sd-media-dinner-tagine.webp" aria-label="Enlarge: Traditional Moroccan tagine"><img src="sd-media-dinner-tagine-sm.webp" alt="Traditional Moroccan tagine" loading="lazy" decoding="async"><span>Dinner</span></button>
+  <button type="button" class="activity-gallery-photo" data-gallery-category="fire" data-large="sd-media-fire-sparks.webp" aria-label="Enlarge: Fire performance at night"><img src="sd-media-fire-sparks-sm.webp" alt="Fire performance at night" loading="lazy" decoding="async"><span>Fire show</span></button>
+  <button type="button" class="activity-gallery-photo" data-gallery-category="fire" data-large="sd-media-fire-show.webp" aria-label="Enlarge: Arc of sparks during the fire show"><img src="sd-media-fire-show-sm.webp" alt="Arc of sparks during the fire show" loading="lazy" decoding="async"><span>Fire show</span></button>
+  </div>
+  <dialog class="gallery-dialog" id="activity-gallery-dialog" aria-label="Enlarged gallery photo">
+    <div class="gallery-dialog-top">
+      <p id="gallery-caption"></p>
+      <form method="dialog"><button type="submit" aria-label="Close photo">Close</button></form>
+    </div>
+    <img id="gallery-full-image" alt="">
+    <div class="gallery-dialog-nav"><button id="gallery-prev" type="button">Previous</button><button id="gallery-next" type="button">Next</button></div>
+  </dialog>
 </section>
+
+<!-- SULTANS DESERT BANNER -->
+<section class="media-evening" aria-label="Evening entertainment"><img src="sd-media-fire-sparks.webp" alt="Fire show in the desert" loading="lazy" decoding="async"><div><p class="eyebrow">AFTER DARK</p><h2>Stay for the show.</h2><p>Discover Moroccan dinner and live entertainment.</p><a class="button gold" href="#booking">Request your evening ↗</a></div></section>
 
 <!-- BOOKING -->
 <section id="booking" class="booking">
@@ -894,6 +956,8 @@ html[dir="rtl"] .section-head {
     <p class="free">
       ✓ Cash on Arrival, after confirmation
     </p>
+
+    <p>For addresses outside the free pickup area, ask us to confirm transport or meet at Hôtel Islane, near Koutoubia.</p>
 
     <p class="contact-email">
       Email:
@@ -955,10 +1019,11 @@ html[dir="rtl"] .section-head {
       <option>Lunch + Pool</option>
       <option>Dinner + Pool</option>
       <option>Quad 2 hours + Camel + Lunch</option>
-      <option>Buggy + Camel + Dinner for 2 people</option>
+      <option>Buggy 1 hour + Camel + Dinner for 2 people</option>
       <option>Traditional Moroccan Lunch</option>
       <option>Moroccan Dinner and Show</option>
       <option>Pool Access</option>
+      <option>Hot Air Balloon Ride</option>
     </select>
 
     <div class="form-row">
@@ -1075,7 +1140,7 @@ html[dir="rtl"] .section-head {
 
     <article class="social-qr-card">
       <img
-        src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&amp;data=https%3A%2F%2Fwa.me%2F212660733375"
+        src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&amp;data=https%3A%2F%2Fwa.me%2F212640140173"
         alt="WhatsApp QR code"
         width="160"
         height="160"
@@ -1085,7 +1150,7 @@ html[dir="rtl"] .section-head {
       <p>
         Contact us for bookings and information.
       </p>
-      <a href="https://wa.me/212660733375"
+      <a href="https://wa.me/212640140173"
          target="_blank"
          rel="noopener noreferrer">
         Chat with us ↗
@@ -1288,6 +1353,7 @@ html[dir="rtl"] .section-head {
 <!-- EXISTING WEBSITE SCRIPTS -->
 <script src="script.js"></script>
 <script src="languages.js"></script>
+<script src="activity-gallery.js" defer></script>
 
 <!-- REVIEWS AND SUPABASE INTEGRATION -->
 <script>
@@ -1453,5 +1519,6 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 </script>
 
+<script src="desert-edition.js" defer></script>
 </body>
 </html>

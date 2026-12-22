@@ -1,0 +1,93 @@
+/* Sultans Desert · Agafay editorial edition */
+body.desert-edition,body.pack-page{--ink:#29251d;--paper:#fcf8ef;--sand:#f1e6d3;--gold:#e5bc77;--muted:#756c5e;--line:#e2d3bf;--green:#465b3d;--desert:#8b4e29;--page-gutter:max(5vw,calc((100vw - 1320px) / 2));background:var(--paper);color:var(--ink)}
+.desert-edition :is(a,button,summary,select,input,textarea):focus-visible,.pack-page a:focus-visible{outline:3px solid #bd7338;outline-offset:4px}
+.desert-edition .top{background:#fcf8f2;padding-inline:var(--page-gutter);min-height:70px;gap:clamp(10px,1.8vw,24px);border-color:#dbcbb3;z-index:30}
+.desert-edition .brand-logo{width:158px;max-width:25vw;max-height:48px}
+.desert-edition .top nav{gap:clamp(12px,2vw,28px);font-size:13px;white-space:nowrap}
+.desert-edition .top nav a:hover{color:#80401f}
+.desert-edition .language-picker{margin:0}
+.desert-edition .smallbook{background:#82502d;color:#fff;border-radius:100px;min-height:42px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;letter-spacing:.035em}
+.mobile-menu{display:none}
+.desert-edition .hero{min-height:clamp(495px,65svh,690px);margin:12px max(12px,2vw) 0;border-radius:22px 22px 4px 4px;isolation:isolate}
+.desert-edition .hero-photo{object-position:center 46%}
+.desert-edition .hero .shade{background:linear-gradient(90deg,#201711f0 0%,#241810ba 42%,#22181118 80%),linear-gradient(0deg,#21160c44,transparent 58%)}
+.desert-edition .hero-copy{margin-inline-start:max(4vw,calc((100vw - 1320px) / 2));padding-inline-end:18px}
+.desert-edition .hero h1{font-size:clamp(3.2rem,6vw,6.2rem);letter-spacing:-.055em;line-height:.95;margin:16px 0 21px}
+.desert-edition .hero h1 i{color:#f5ca8b}
+.desert-edition .hero .hero-tagline{font-size:clamp(1.05rem,2vw,1.4rem);line-height:1.4;margin:0 0 10px}
+.desert-edition .hero-copy>p:not(.eyebrow){max-width:475px}
+.desert-edition .hero-highlights{font-size:12px;color:#f2e4cb;gap:8px 18px}
+.desert-edition .button,.pack-page .pack-cta{border-radius:999px;letter-spacing:.065em;min-height:44px}
+.desert-edition .button.gold{background:#efd099;color:#292017}
+.desert-edition .button.dark,.pack-page .pack-cta{background:#39281d;color:#fffbf1}
+.desert-edition .hero .button.outline{border-color:#f1dfc5aa;color:#fff;background:#2b1e1480}
+.desert-edition .button.gold:hover,.desert-edition .button.dark:hover,.pack-page .pack-cta:hover{filter:brightness(1.12)}
+.experience-rail{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:0 max(12px,2vw);background:#f2e3ca;border:1px solid #e6d5b9;border-top:0;border-radius:0 0 20px 20px;padding:6px clamp(12px,3vw,44px)}
+.experience-rail a{padding:12px;display:flex;align-items:center;gap:9px;min-height:46px;font-size:13px;font-weight:750}
+.experience-rail a:not(:last-child){border-inline-end:1px solid #dfc9a7}
+.experience-rail span{color:#824b2a;font-size:11px;font-weight:700}
+.experience-rail b{margin-inline-start:auto;font-size:13px;color:#824b2a}
+.experience-rail a:hover{background:#ead6b6}
+.desert-edition .intro{padding:clamp(43px,7vw,94px) var(--page-gutter);background:#fcf8ef}
+.desert-edition .intro h2 i{color:#914a26}
+.desert-edition .listing,.desert-edition .booking{padding-inline:var(--page-gutter)}
+.desert-edition .listing{background:#f3e8d7}
+.desert-edition .listing.standalone{background:#fcf8ef}
+.desert-edition .eyebrow,.desert-edition .tag{color:#824b2a}
+.desert-edition .hero .eyebrow,.desert-edition .booking .eyebrow{color:#f2cb8e}
+.desert-edition .section-head h2{font-size:clamp(2rem,4vw,3.8rem)}
+.desert-edition .transport{border-radius:18px;background:#e6ecd9;color:#344734}
+.desert-edition .cards{gap:clamp(17px,2vw,28px)}
+.desert-edition .card{display:flex;flex-direction:column;border:1px solid #e2d2bc;border-radius:20px;background:#fffdf8;box-shadow:0 10px 20px #4b2b1110;transition:box-shadow .2s ease}
+.desert-edition .card:hover{box-shadow:0 16px 30px #4b2b1123}
+.desert-edition .card:target{outline:3px solid #b17038;outline-offset:5px}
+.desert-edition .card>img,.desert-edition .balloon-card-cover{height:auto;min-height:0;aspect-ratio:16/10}
+.desert-edition .card-content{flex:1;min-width:0;padding:clamp(18px,2vw,28px)}
+.desert-edition .tag{display:inline-block;border-radius:40px;background:#f4e7d3;padding:4px 9px;font-size:9px;line-height:1.5}
+.desert-edition .card p{font-size:14px;color:#61594d}
+.desert-edition .price del{color:#746754}
+.desert-edition .pricing-note{max-width:70ch}
+.desert-edition .activity-gallery{background:#2b211a;color:#fff4e6}
+.desert-edition .activity-gallery .gallery-intro p,.desert-edition .gallery-count{color:#f0d5ad}
+.desert-edition .activity-gallery :is(h2,.gallery-kicker){color:#fff0da}
+.desert-edition .desert-banner{max-height:380px;overflow:hidden}
+.desert-edition .desert-banner img{width:100%;height:clamp(150px,31vw,380px);display:block;object-fit:cover;object-position:center}
+.desert-edition .booking{background:#2d211a;gap:clamp(20px,6vw,85px) }
+.desert-edition .booking form{border-radius:20px;border:1px solid #e1d2bd;background:#fcf8f0}
+.desert-edition .booking :is(input,select,textarea){min-height:44px;font-size:16px}
+.desert-edition .booking-copy>p{font-size:15px}
+.desert-edition footer{background:#251c16}
+.pack-page .pack-nav{max-width:1320px;margin:auto;padding:16px max(5vw,24px);border-color:#e2d3bf}
+.pack-page .pack-layout{max-width:1320px;gap:clamp(24px,5vw,78px);padding:clamp(20px,5vw,72px)}
+.pack-page .pack-img,.pack-page .pack-layout .balloon-card-cover{border-radius:22px;box-shadow:0 14px 30px #55341325}
+.pack-page .pack-layout section{padding:clamp(18px,2.8vw,40px);border:1px solid #e7d9c6;border-radius:20px;background:#fffdf8}
+@media(max-width:840px){
+  .desert-edition .top>nav{display:none}
+  .desert-edition .mobile-menu{display:block}
+  .mobile-menu summary{cursor:pointer;list-style:none;display:grid;place-items:center;border:1px solid #dfccb0;width:42px;height:42px;border-radius:50%}
+  .mobile-menu summary::-webkit-details-marker{display:none}
+  .desert-edition .top .mobile-menu nav{position:absolute;inset-inline:12px;top:calc(100% + 4px);display:grid;gap:0;border:1px solid #dcc7a9;border-radius:14px;background:#fffaf2;box-shadow:0 10px 25px #39271325;padding:6px 12px}
+  .desert-edition .top .mobile-menu:not([open]) nav{display:none}
+  .mobile-menu nav a{display:block;padding:10px 8px;font-size:16px}
+}
+@media(max-width:600px){
+  .desert-edition .top{min-height:62px;padding:7px 3%;gap:5px}
+  .desert-edition .brand-logo{width:108px;max-width:27vw}
+  .desert-edition .top .language-picker select{min-width:0;width:min(87px,24vw);padding-inline:5px;font-size:11px}
+  .desert-edition .smallbook{font-size:9px;min-height:38px;padding:6px 9px}
+  .mobile-menu summary{width:36px;height:36px}
+  .desert-edition .hero{min-height:clamp(465px,70svh,610px);margin:7px 8px 0;border-radius:15px 15px 4px 4px}
+  .desert-edition .hero-photo{object-position:61% 50%}
+  .desert-edition .hero .shade{background:linear-gradient(0deg,#211710fa,#211710a0 62%,#21171024 88%)}
+  .desert-edition .hero-copy{margin-inline-start:0;padding:40px 18px 24px}
+  .desert-edition .hero h1{font-size:clamp(2.75rem,10vw,4rem)}
+  .desert-edition .hero-copy>p:not(.eyebrow){font-size:14px;margin:7px 0}
+  .desert-edition .hero-actions{flex-direction:row;gap:7px;margin-top:15px}
+  .desert-edition .hero-actions .button{padding-inline:12px;font-size:9px}
+  .desert-edition .hero-highlights{flex-direction:row;gap:4px 10px;margin-top:12px}
+  .experience-rail{grid-template-columns:repeat(2,minmax(0,1fr));margin:0 8px;padding:6px 9px;border-radius:0 0 15px 15px}
+  .experience-rail a{font-size:12px;padding:6px 8px;min-height:40px}
+  .experience-rail a:not(:last-child){border-inline-end:0}
+  .desert-edition .booking{gap:28px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.desert-edition .card,.desert-edition .card img{transition:none}}
