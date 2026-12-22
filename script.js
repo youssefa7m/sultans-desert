@@ -49,6 +49,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("activity")?.addEventListener("change", () => {
     setCurrentOption();
     updateTourChoice(value("activity"));
+    window.SDBooking?.updateTransport(true);
   });
 
   function bookingDetails() {
@@ -67,9 +68,15 @@ document.addEventListener("DOMContentLoaded", () => {
       return null;
     }
 
+    const request = window.SDBooking.snapshot();
+    if (!window.SDBooking.valid(request)) {
+      alert("Please enter valid booking details.");
+      return null;
+    }
     return [
       "Hello Sultans Desert! I'd like to request a booking.",
       "",
+      "Booking reference: " + request.reference,
       "Full name: " + name,
       "Phone / WhatsApp: " + phone,
       "Activity: " + activity,
@@ -77,6 +84,8 @@ document.addEventListener("DOMContentLoaded", () => {
       "Preferred date: " + date,
       "Number of people: " + people,
       "Duration / option: " + ([value("selected-card-option"), duration !== "Tell me available options" ? duration : ""].filter(Boolean).join("; ") || "Not specified"),
+      "Transport: " + request.transportLabel,
+      "Estimated amount: " + request.amount,
       "Pickup area / requests: " + (notes || "Not specified"),
       "",
       "Please confirm availability, pickup details and final price.",
@@ -93,6 +102,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     setCurrentOption(option);
+    window.SDBooking?.updateTransport(true);
   }
 
   const bookingParams = new URLSearchParams(window.location.search);
@@ -1054,8 +1064,6 @@ document.addEventListener("DOMContentLoaded", () => {
      RECORD BOOKING IN SUPABASE
   ========================================= */
 
-  let requestId = crypto.randomUUID();
-  let previousSignature = null;
 
   function recordBookingRequest() {
     const value = (id) =>
@@ -1082,29 +1090,17 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    const signature = JSON.stringify([
-      name,
-      phone,
-      activity,
-      requestedDate,
-      partySize,
-      notes,
-      consentCheckbox.checked
-    ]);
-
-    if (previousSignature !== signature) {
-      requestId = crypto.randomUUID();
-      previousSignature = signature;
-    }
+    const request = window.SDBooking.snapshot();
+    if (!window.SDBooking.valid(request)) return;
 
     const payload = {
-      request_id: requestId,
+      request_id: request.id,
       customer_name: name,
       whatsapp_number: phone,
       activity_name: activity,
       requested_date: requestedDate,
       party_size: partySize,
-      pickup_notes: notes,
+      pickup_notes: [notes, "Booking reference: " + request.reference, "Transport: " + request.transportLabel, "Estimated amount: " + request.amount].join("\n"),
       review_opt_in: consentCheckbox.checked
     };
 
