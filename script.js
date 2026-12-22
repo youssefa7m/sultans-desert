@@ -39,7 +39,17 @@ document.addEventListener("DOMContentLoaded", () => {
       ? "Private" : "Shared / Group";
   }
 
-  document.getElementById("activity")?.addEventListener("change", () => updateTourChoice(value("activity")));
+  function setCurrentOption(option = "") {
+    const stored = document.getElementById("selected-card-option");
+    if (stored) stored.value = option;
+    const duration = document.getElementById("duration");
+    if (duration) duration.selectedIndex = 0;
+  }
+
+  document.getElementById("activity")?.addEventListener("change", () => {
+    setCurrentOption();
+    updateTourChoice(value("activity"));
+  });
 
   function bookingDetails() {
     const name = value("customer-name");
@@ -66,7 +76,7 @@ document.addEventListener("DOMContentLoaded", () => {
       "Tour type: " + tourMode(),
       "Preferred date: " + date,
       "Number of people: " + people,
-      "Duration / option: " + (duration || "Not specified"),
+      "Duration / option: " + ([value("selected-card-option"), duration !== "Tell me available options" ? duration : ""].filter(Boolean).join("; ") || "Not specified"),
       "Pickup area / requests: " + (notes || "Not specified"),
       "",
       "Please confirm availability, pickup details and final price.",
@@ -76,19 +86,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function fillBooking(activity, option, explicitMode) {
     const activityField = document.getElementById("activity");
-    const notesField = document.getElementById("notes");
 
     if (activityField && Array.from(activityField.options).some((item) => item.value === activity)) {
       activityField.value = activity;
       updateTourChoice(activity, explicitMode);
     }
 
-    if (option && notesField) {
-      notesField.value = [
-        notesField.value,
-        "Selected option: " + option
-      ].filter(Boolean).join("\n");
-    }
+    setCurrentOption(option);
   }
 
   const bookingParams = new URLSearchParams(window.location.search);
@@ -1063,7 +1067,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const requestedDate = value("date");
     const partySize = Number(value("people"));
     const privateRequested = document.getElementById("tour-private")?.checked || /^Private /i.test(activity);
-    const notes = ["Tour type: " + (privateRequested ? "Private" : "Shared / Group"), value("notes")].filter(Boolean).join("\n");
+    const currentOption = [value("selected-card-option"), value("duration") !== "Tell me available options" ? value("duration") : ""].filter(Boolean).join("; ");
+    const notes = ["Tour type: " + (privateRequested ? "Private" : "Shared / Group"), currentOption ? "Selected option: " + currentOption : "", value("notes")].filter(Boolean).join("\n");
 
     if (
       name.length < 2 ||
