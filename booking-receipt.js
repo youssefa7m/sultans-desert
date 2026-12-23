@@ -25,18 +25,26 @@
     "Private Standard Buggy — 2 Hours (with transport)":2500,
     "Private Top Buggy — 2 Hours (without transport)":3000,
     "Private Top Buggy — 2 Hours (with transport)":4000};
-  const isQuad = a => Object.hasOwn(quads,a);
-  const isBuggy = a => Object.hasOwn(buggy,a);
+  const isQuad = a => Object.prototype.hasOwnProperty.call(quads,a);
+  const isBuggy = a => Object.prototype.hasOwnProperty.call(buggy,a);
   const el = id => document.getElementById(id);
   const val = id => el(id)?.value?.trim() || "";
   const mad = n => new Intl.NumberFormat("en", {maximumFractionDigits:0}).format(n) + " MAD";
+  function newRequestId() {
+    if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
+    const bytes = crypto.getRandomValues(new Uint8Array(16));
+    bytes[6] = (bytes[6] & 15) | 64;
+    bytes[8] = (bytes[8] & 63) | 128;
+    const h = Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+    return h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" + h.slice(16, 20) + "-" + h.slice(20);
+  }
   let signature, requestId;
   function quote(activity, people, privateMode, transport, count = Math.ceil(people/2)) {
     const rows = [], pending = [];
     if (!activity || !Number.isInteger(people) || people < 1 || people > 30)
       return {rows,pending:["Select an experience and a valid number of guests."],total:null,subtotal:0};
     privateMode = privateMode || /^Private /.test(activity);
-    const isPack=Object.hasOwn(packages,activity);
+    const isPack=Object.prototype.hasOwnProperty.call(packages,activity);
     const base=activity.replace(/^Private /,"");
     if (isPack) {
       rows.push([people+" guests × "+mad(packages[activity]),people*packages[activity]]);
@@ -59,7 +67,7 @@
         const unit=privateMode?(base.includes("20 Minutes")?150:180):rates[base];
         if(Number.isFinite(unit))rows.push([people+" guests × "+mad(unit),people*unit]);
         else pending.push("Camel price");
-      } else if(Object.hasOwn(rates,activity)) {
+      } else if(Object.prototype.hasOwnProperty.call(rates,activity)) {
         rows.push([people+" guests × "+mad(rates[activity]),people*rates[activity]]);
         if(privateMode)pending.push("Exclusive private experience supplement");
       } else pending.push("Activity price");
@@ -93,14 +101,14 @@
     const activity = val("activity"), people = Number(val("people"));
     const mode = el("tour-private")?.checked || /^Private /.test(activity) ? "Private" : "Shared / Group";
     const transport = val("booking-transport");
-    const option = isQuad(activity) ? quadCount()+" quad"+(quadCount()===1?"":"s")+" (up to 2 guests per quad)" : isBuggy(activity) ? "1 buggy for up to 2 guests" : (Object.hasOwn(packages,activity)&&activity.startsWith("Quad") ? "Shared quads: up to 2 guests per quad" : val("selected-card-option"));
+    const option = isQuad(activity) ? quadCount()+" quad"+(quadCount()===1?"":"s")+" (up to 2 guests per quad)" : isBuggy(activity) ? "1 buggy for up to 2 guests" : (Object.prototype.hasOwnProperty.call(packages,activity)&&activity.startsWith("Quad") ? "Shared quads: up to 2 guests per quad" : val("selected-card-option"));
     const selectedTransport = el("booking-transport")?.selectedOptions[0]?.textContent.trim() || "Not specified";
     const q = quote(activity,people,mode==="Private",transport,quadCount());
     const result = {name:val("customer-name"),phone:val("customer-phone"),activity,people,mode,
       date:val("date"),option,transport,transportLabel:selectedTransport,notes:val("notes"),
       consent:!!el("review-followup-consent")?.checked,quote:q};
     const key = JSON.stringify(result);
-    if (key !== signature) { signature=key; requestId=crypto.randomUUID(); }
+    if (key !== signature) { signature=key; requestId=newRequestId(); }
     result.id=requestId;
     result.reference="SD-"+requestId.replace(/-/g,"").slice(0,12).toUpperCase();
     result.amount=q.total===null ? (q.rows.length ? mad(q.subtotal)+" known subtotal + price to confirm" : "Price to confirm") : mad(q.total);
@@ -118,7 +126,7 @@
     let options;
     if (isBuggy(activity) && activity.endsWith("(without transport)")) options=[["none","No pickup — buggy only"]];
     else if (isBuggy(activity) && activity.endsWith("(with transport)")) options=[["paid","Round-trip transport included in buggy price"],["outside","Outside Marrakech — confirm transport"]];
-    else if (Object.hasOwn(packages,activity)) options=[["included","Pickup & return within 7 km of Koutoubia (included)"],["none","I will meet you at the meeting point"],["outside","Pickup outside the 7 km area — confirm price"]];
+    else if (Object.prototype.hasOwnProperty.call(packages,activity)) options=[["included","Pickup & return within 7 km of Koutoubia (included)"],["none","I will meet you at the meeting point"],["outside","Pickup outside the 7 km area — confirm price"]];
     else options=[["none","No transport — I will make my own way"],["paid","Private round-trip transport from Marrakech"],["outside","Outside Marrakech — confirm transport"]];
     const key=JSON.stringify(options);
     if (transport.dataset.options!==key) {
