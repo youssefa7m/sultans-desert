@@ -3,21 +3,22 @@
 (() => {
   "use strict";
   const packages = {
-  "Quad 30 min + Camel 20 min": 320,
-  "Quad 1 hour + Camel 20 min": 340,
-  "Quad 30 min + Lunch": 420,
-  "Quad 1 hour + Lunch": 440,
-  "Quad 30 min + Dinner": 420,
-  "Quad 1 hour + Dinner": 440,
-  "Quad 30 min + Camel + Lunch": 440,
-  "Quad 1 hour + Camel + Lunch": 460,
-  "Quad 30 min + Camel + Dinner": 440,
-  "Quad 1 hour + Camel + Dinner": 460,
-  "Camel 20 min + Lunch": 380,
-  "Camel 20 min + Dinner": 380,
-  "Lunch + Pool": 360,
-  "Dinner + Pool": 360
+  "Quad 30 min + Camel 20 min": 230,
+  "Quad 1 hour + Camel 20 min": 250,
+  "Quad 30 min + Lunch": 330,
+  "Quad 1 hour + Lunch": 350,
+  "Quad 30 min + Dinner": 280,
+  "Quad 1 hour + Dinner": 300,
+  "Quad 30 min + Camel + Lunch": 380,
+  "Quad 1 hour + Camel + Lunch": 400,
+  "Quad 30 min + Camel + Dinner": 330,
+  "Quad 1 hour + Camel + Dinner": 350,
+  "Camel 20 min + Lunch": 300,
+  "Camel 20 min + Dinner": 200,
+  "Lunch + Pool": 280,
+  "Dinner + Pool": 180
 };
+  const pickupTariffs = {"Quad 30 min + Camel 20 min":[0,340,180,120,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"Quad 1 hour + Camel 20 min":[0,320,140,60,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"Quad 30 min + Lunch":[0,320,140,60,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"Quad 1 hour + Lunch":[0,300,100,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"Quad 30 min + Camel + Lunch":[0,300,80,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"Quad 1 hour + Camel + Lunch":[0,300,40,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"Camel 20 min + Lunch":[0,300,140,10,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"Lunch + Pool":[0,300,140,10,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]};
   const rates = {"Camel Ride — 20 Minutes":100,"Camel Ride — 1 Hour":135,
     "Traditional Moroccan Lunch":150,"Moroccan Dinner and Show":180};
   const quads = {"Quad Ride — 1 Hour":200,"Private Quad Ride — 1 Hour":450,"Private Quad Ride — 2 Hours":550};
@@ -26,6 +27,10 @@
     "Private Top Buggy — 2 Hours (without transport)":3000,
     "Private Top Buggy — 2 Hours (with transport)":4000};
   const isQuad = a => Object.prototype.hasOwnProperty.call(quads,a);
+  const isPack = a => Object.prototype.hasOwnProperty.call(packages,a);
+  const hasQuad = a => isQuad(a) || (isPack(a) && a.startsWith("Quad"));
+  const isEvening = a => isPack(a) && a.includes("Dinner");
+  const minGuests = a => a==="Lunch + Pool" || a==="Traditional Moroccan Lunch" ? 2 : 1;
   const isBuggy = a => Object.prototype.hasOwnProperty.call(buggy,a);
   const el = id => document.getElementById(id);
   const val = id => el(id)?.value?.trim() || "";
@@ -44,14 +49,22 @@
     if (!activity || !Number.isInteger(people) || people < 1 || people > 30)
       return {rows,pending:["Select an experience and a valid number of guests."],total:null,subtotal:0};
     privateMode = privateMode || /^Private /.test(activity);
-    const isPack=Object.prototype.hasOwnProperty.call(packages,activity);
+    const packageSelected=isPack(activity);
     const base=activity.replace(/^Private /,"");
-    if (isPack) {
-      rows.push([people+" guests × "+mad(packages[activity]),people*packages[activity]]);
-      if(people===1) pending.push("Solo package rate and pickup");
-      if(privateMode) pending.push("Exclusive private package supplement");
-      if(transport==="outside") pending.push("Pickup outside the free 7 km area");
-      else if(transport==="included") rows.push(["Eligible shared package pickup & return",0]);
+    if (packageSelected) {
+      rows.push([people+" guest"+(people===1?"":"s")+" × "+mad(packages[activity]),people*packages[activity]]);
+      if(people<minGuests(activity)) pending.push("Lunch & Pool requires at least 2 guests. Choose lunch with an activity for a solo visit.");
+      if(hasQuad(activity)){
+        count=Number(count); const baseCount=Math.ceil(people/2);
+        if(!Number.isInteger(count)||count<baseCount||count>people) pending.push("Number of quads");
+        else if(count>baseCount)rows.push([(count-baseCount)+" extra quad"+(count-baseCount===1?"":"s")+" × "+mad(200),(count-baseCount)*200]);
+      }
+      if(transport==="outside") pending.push("Pickup outside the 7 km area");
+      else if(transport==="included"){
+        if(people>18)pending.push("Pickup for more than 18 guests to confirm");
+        else if(isEvening(activity))rows.push(["Evening pickup & return within 7 km",0]);
+        else rows.push(["Daytime round-trip pickup (booking total)",pickupTariffs[activity][people]]);
+      } else if(transport==="none")rows.push(["Meet at camp — no transport",0]);
     } else if(isBuggy(activity)) {
       if(people>2) pending.push("Additional buggies for more than 2 guests");
       else rows.push(["1 buggy, up to 2 guests · "+(activity.includes("(with transport)")?"transport included":"without transport"),buggy[activity]]);
@@ -68,6 +81,7 @@
         if(Number.isFinite(unit))rows.push([people+" guests × "+mad(unit),people*unit]);
         else pending.push("Camel price");
       } else if(Object.prototype.hasOwnProperty.call(rates,activity)) {
+        if(people<minGuests(activity)) pending.push("Lunch & Pool requires at least 2 guests. Choose lunch with an activity for a solo visit.");
         rows.push([people+" guests × "+mad(rates[activity]),people*rates[activity]]);
         if(privateMode)pending.push("Exclusive private experience supplement");
       } else pending.push("Activity price");
@@ -86,7 +100,7 @@
   function updateCount(reset=false){
     const activity=val("activity"),people=Number(val("people")),field=el("quad-count-field"),input=el("quad-count");
     if(!field||!input)return;
-    const enabled=isQuad(activity)&&Number.isInteger(people)&&people>=1&&people<=30;
+    const enabled=hasQuad(activity)&&Number.isInteger(people)&&people>=1&&people<=30;
     field.hidden=!enabled;input.disabled=!enabled;
     if(!enabled)return;
     const old=Number(input.value), min=Math.ceil(people/2),max=people;
@@ -99,9 +113,9 @@
   }
   function snapshot() {
     const activity = val("activity"), people = Number(val("people"));
-    const mode = el("tour-private")?.checked || /^Private /.test(activity) ? "Private" : "Shared / Group";
+    const mode = /^Private /.test(activity) ? "Private" : "Standard";
     const transport = val("booking-transport");
-    const option = isQuad(activity) ? quadCount()+" quad"+(quadCount()===1?"":"s")+" (up to 2 guests per quad)" : isBuggy(activity) ? "1 buggy for up to 2 guests" : (Object.prototype.hasOwnProperty.call(packages,activity)&&activity.startsWith("Quad") ? "Shared quads: up to 2 guests per quad" : val("selected-card-option"));
+    const option = hasQuad(activity) ? quadCount()+" quad"+(quadCount()===1?"":"s")+" (up to 2 guests per quad)" : isBuggy(activity) ? "1 buggy for up to 2 guests" : val("selected-card-option");
     const selectedTransport = el("booking-transport")?.selectedOptions[0]?.textContent.trim() || "Not specified";
     const q = quote(activity,people,mode==="Private",transport,quadCount());
     const result = {name:val("customer-name"),phone:val("customer-phone"),activity,people,mode,
@@ -117,7 +131,7 @@
   function valid(s) {
     return el("booking-form").reportValidity() && s.name.length >= 2 &&
       s.phone.replace(/\D/g,"").length >= 8 && s.phone.replace(/\D/g,"").length <= 15 && s.activity && /^\d{4}-\d{2}-\d{2}$/.test(s.date) &&
-      Number.isInteger(s.people) && s.people>=1 && s.people<=30;
+      Number.isInteger(s.people) && s.people>=minGuests(s.activity) && s.people<=30;
   }
   function updateTransport(reset) {
     const activity=val("activity"), transport=el("booking-transport");
@@ -126,7 +140,7 @@
     let options;
     if (isBuggy(activity) && activity.endsWith("(without transport)")) options=[["none","No pickup — buggy only"]];
     else if (isBuggy(activity) && activity.endsWith("(with transport)")) options=[["paid","Round-trip transport included in buggy price"],["outside","Outside Marrakech — confirm transport"]];
-    else if (Object.prototype.hasOwnProperty.call(packages,activity)) options=[["included","Pickup & return within 7 km of Koutoubia (included)"],["none","I will meet you at the meeting point"],["outside","Pickup outside the 7 km area — confirm price"]];
+    else if (isPack(activity)) options=[["included",isEvening(activity)?"Free evening pickup & return within 7 km":"Daytime pickup & return within 7 km (calculated below)"],["none","I will come directly to the camp"],["outside","Pickup outside the 7 km area — confirm price"]];
     else options=[["none","No transport — I will make my own way"],["paid","Private round-trip transport from Marrakech"],["outside","Outside Marrakech — confirm transport"]];
     const key=JSON.stringify(options);
     if (transport.dataset.options!==key) {
@@ -135,11 +149,12 @@
       if (!reset && options.some(([v])=>v===previous)) transport.value=previous;
     } else if(reset) transport.selectedIndex=0;
     transport.disabled = options.length===1;
+    const peopleField=el("people"); if(peopleField)peopleField.min=String(minGuests(activity));
     updateCount(reset);refresh();
   }
   function refresh() {
     updateCount();
-    const q=quote(val("activity"),Number(val("people")),!!el("tour-private")?.checked,val("booking-transport"),quadCount());
+    const q=quote(val("activity"),Number(val("people")),/^Private /.test(val("activity")),val("booking-transport"),quadCount());
     el("booking-price").textContent=q.total===null ? (q.rows.length ? mad(q.subtotal)+" + quote" : "Price to confirm") : mad(q.total);
     el("booking-price-label").textContent=q.total===null ? "Known subtotal / quote" : "Estimated total to pay on arrival";
     const list=el("booking-price-lines");
