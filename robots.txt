@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://youssefa7m.github.io/sultans-desert/sitemap.xml

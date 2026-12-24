@@ -131,7 +131,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const message = bookingDetails();
 
-    if (message) sendEmail(message);
+    if (message) sendWhatsApp(message);
   });
 
   document.getElementById("send-email")
@@ -414,6 +414,8 @@ async function loadGuestPhotoGallery() {
 
   if (!gallery) return;
 
+  const section = document.getElementById("guest-gallery");
+  if (section) section.hidden = true;
   gallery.textContent = "Loading guest photos...";
 
   try {
@@ -430,7 +432,7 @@ async function loadGuestPhotoGallery() {
 
     const result = await response.json();
     const photos = Array.isArray(result.photos)
-      ? result.photos
+      ? result.photos.filter(photo => photo && photo.image_url)
       : [];
 
     gallery.replaceChildren();
@@ -441,6 +443,7 @@ async function loadGuestPhotoGallery() {
       return;
     }
 
+    if (section) section.hidden = false;
     photos.forEach((photo) => {
       if (!photo.image_url) return;
 
@@ -509,6 +512,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (!document.getElementById("guest-gallery")) {
     const section = document.createElement("section");
     section.id = "guest-gallery";
+    section.hidden = true;
     section.className = "guest-gallery-section";
 
     const heading = document.createElement("h2");

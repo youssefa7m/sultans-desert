@@ -1,0 +1,38 @@
+/* Launch review: preserve the Sultans Desert palette and all approved prices. */
+.launch-skip{position:absolute;z-index:100;inset-inline-start:12px;top:-80px;padding:12px 18px;background:#fff;color:#29251d;border-radius:8px;font-weight:700}
+.launch-skip:focus{top:8px}
+.launch-pack-filters{display:flex;flex-wrap:wrap;gap:9px;margin:24px 0 6px}
+.launch-pack-filters button{border:1px solid #bba88d;background:#fffaf2;color:#39281d;padding:10px 17px;border-radius:999px;min-height:44px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.launch-pack-filters button[aria-pressed="true"]{background:#39281d;color:#fffaf2;border-color:#39281d}
+.launch-pack-count{font-size:14px;color:#51483c;margin:0 0 18px}
+#packs .card[hidden],.launch-gallery-more button[hidden],#guest-gallery[hidden]{display:none!important}
+.launch-gallery-more{display:flex;justify-content:center;margin:26px 0 0}
+.launch-gallery-more .button{min-width:200px;cursor:pointer}
+.launch-faq{background:#fffaf1;padding:clamp(40px,6vw,84px) var(--page-gutter,5vw);scroll-margin-top:85px}
+.launch-faq h2{font:500 clamp(2rem,4vw,3.5rem)/1.1 Georgia,serif;margin:12px 0 24px;color:#29251d}
+.launch-faq-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.launch-faq details{background:#fffdf8;border:1px solid #dfcdb1;border-radius:15px;padding:14px 18px;color:#382d21}
+.launch-faq summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:700;line-height:1.4;list-style:none}
+.launch-faq summary::-webkit-details-marker{display:none}
+.launch-faq summary:after{content:"+";font-size:23px;color:#82502d}
+.launch-faq details[open] summary:after{content:"−"}
+.launch-faq details p{margin:8px 0;font-size:15px;line-height:1.65}
+.launch-chat{display:inline-flex;align-items:center;margin:24px 0 0}
+.launch-pack-top-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}
+.launch-pack-top-actions .pack-cta{display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.booking-data-notice{color:#524b40;font-size:13px;line-height:1.5;padding:12px;border:1px solid #ddcbb1;background:#fffdf7;border-radius:8px}
+.desert-edition .booking-form .launch-booking-actions{display:block;margin:8px 0 0}
+.desert-edition .booking-form .launch-booking-actions button{width:100%;min-height:44px;white-space:normal}
+.desert-edition .booking-form .submit{min-height:48px;white-space:normal}
+.launch-footer-links a{text-decoration:underline}
+@media(max-width:600px){
+  .launch-faq-grid{grid-template-columns:1fr}
+  .launch-pack-filters{gap:7px}
+  .launch-pack-filters button{padding:9px 12px;font-size:13px}
+  .launch-pack-top-actions .pack-cta{width:100%}
+  .desert-edition .smallbook,.mobile-menu summary{min-height:44px}
+  .desert-edition .hero-actions .button{font-size:11px;padding-inline:10px;white-space:normal;line-height:1.3}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}}
+
+.intl-links{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:12px 0}.intl-links a{color:inherit;text-decoration:underline}.pack-nav nav{display:flex;gap:8px;flex-wrap:wrap;font-size:.85rem}.pack-nav nav a{text-decoration:underline}

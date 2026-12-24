@@ -10,13 +10,21 @@
   const caption = gallery.querySelector('#gallery-caption');
   const next = gallery.querySelector('#gallery-next');
   const prev = gallery.querySelector('#gallery-prev');
-  let shown = photos, index = 0;
+  const more = gallery.querySelector('#gallery-more');
+  let shown = photos, index = 0, expanded = false, selected = buttons[0];
   const select = (button) => {
+    selected = button;
     const key = button.dataset.galleryFilter;
     buttons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
-    photos.forEach(p => { p.hidden = key !== 'all' && p.dataset.galleryCategory !== key; });
-    shown = photos.filter(p => !p.hidden);
-    count.textContent = shown.length + (shown.length === 1 ? ' photo' : ' photos');
+    shown = photos.filter(p => key === 'all' || p.dataset.galleryCategory === key);
+    const visible = key === 'all' && !expanded ? shown.slice(0,8) : shown;
+    photos.forEach(p => { p.hidden = !visible.includes(p); });
+    count.textContent = visible.length === shown.length ? shown.length + (shown.length === 1 ? ' photo' : ' photos') : 'Showing '+visible.length+' of '+shown.length+' photos';
+    if (more) {
+      more.hidden = key !== 'all' || shown.length <= 8;
+      more.textContent = expanded ? 'Show fewer photos' : 'Show all '+shown.length+' photos';
+      more.setAttribute('aria-expanded', String(expanded));
+    }
     if (empty) empty.hidden = shown.length !== 0;
   };
   const view = (i) => {
@@ -27,7 +35,8 @@
     caption.textContent = img.alt + ' · ' + (index + 1) + '/' + shown.length;
     next.hidden = prev.hidden = shown.length < 2;
   };
-  buttons.forEach(b => b.addEventListener('click', () => select(b)));
+  buttons.forEach(b => b.addEventListener('click', () => { expanded=false; select(b); }));
+  more?.addEventListener('click', () => { expanded=!expanded; select(selected); });
   photos.forEach(p => p.addEventListener('click', () => {
     if (!shown.includes(p)) return;
     view(shown.indexOf(p));

@@ -11,6 +11,8 @@
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (LANGUAGES.includes(saved)) currentLanguage = saved;
+    const requested = new URLSearchParams(location.search).get("lang");
+    if (LANGUAGES.includes(requested)) { currentLanguage = requested; localStorage.setItem(STORAGE_KEY, requested); }
   } catch (_) {}
 
   function setDocumentLanguage(language) {
@@ -159,7 +161,13 @@
       picker.value = currentLanguage;
 
       picker.addEventListener("change", (event) => {
-        setLanguage(event.target.value);
+        const l=event.target.value;
+        const p=location.pathname.split("/").pop() || "index.html";
+        if ((["fr","es","ar","it"].includes(l)) && location.hash!=="#booking" && (p==="index.html" || /^package-(quad|camel|lunch-plus-pool|dinner-plus-pool)/.test(p)) && !p.includes("quad-2-hours")) {
+          location.href=l+"-"+p;
+          return;
+        }
+        setLanguage(l);
       });
     });
 
