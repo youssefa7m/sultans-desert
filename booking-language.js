@@ -38,4 +38,5 @@
   }
   localize();
   picker.addEventListener('change',localize);
+  document.addEventListener('DOMContentLoaded',localize,{once:true});
 })();

@@ -36,6 +36,7 @@
   };
   filters.forEach(b=>b.addEventListener("click",()=>show(b.dataset.packFilter)));
   langPicker?.addEventListener("change",localize);
+  document.addEventListener("DOMContentLoaded",localize,{once:true});
   if(quadSelect)new MutationObserver(localize).observe(quadSelect,{childList:true});
   const date=document.getElementById("date");
   if(date){
