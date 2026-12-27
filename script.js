@@ -65,6 +65,7 @@ document.addEventListener("DOMContentLoaded", () => {
       "Activity: " + activity,
       "Tour type: " + tourMode(),
       "Preferred date: " + date,
+      ...(request.scheduleWindow ? ["Departure / pickup window (Morocco local time): " + request.scheduleWindow + " (exact time to be confirmed)"] : []),
       "Number of people: " + people,
       "Duration / option: " + (request.option || "Not specified"),
       "Transport: " + request.transportLabel,
@@ -1057,7 +1058,7 @@ document.addEventListener("DOMContentLoaded", () => {
       activity_name: activity,
       requested_date: requestedDate,
       party_size: partySize,
-      pickup_notes: [notes, request.option ? "Vehicle/option: " + request.option : "", "Booking reference: " + request.reference, "Transport: " + request.transportLabel, "Estimated amount: " + request.amount].join("\n"),
+      pickup_notes: [notes, request.option ? "Vehicle/option: " + request.option : "", request.scheduleWindow ? "Departure / pickup window (Morocco local time): " + request.scheduleWindow + " (exact time to be confirmed)" : "", "Booking reference: " + request.reference, "Transport: " + request.transportLabel, "Estimated amount: " + request.amount].join("\n"),
       review_opt_in: consentCheckbox.checked
     };
 

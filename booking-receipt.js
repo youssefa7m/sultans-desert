@@ -30,7 +30,19 @@
   const isPack = a => Object.prototype.hasOwnProperty.call(packages,a);
   const hasQuad = a => isQuad(a) || (isPack(a) && a.startsWith("Quad"));
   const isEvening = a => isPack(a) && a.includes("Dinner");
-  const minGuests = a => a==="Lunch + Pool" || a==="Traditional Moroccan Lunch" ? 2 : 1;
+  // Fixed departure windows approved by the operator. No exact time is promised.
+  const scheduleWindow = a => /^Private (?:Quad Ride|Camel Ride|Standard Buggy|Top Buggy)/.test(a) ? "09:30–11:00" : !isPack(a) ? "" : isEvening(a) ? "13:00–15:00" : a==="Lunch + Pool" ? "09:30–10:30" : "09:00–10:30";
+  const scheduleCopy = {"en": ["Departure / pickup", "Morocco local time", "Your guide confirms the exact pickup or camp meeting time."], "fr": ["Départ / prise en charge", "heure locale du Maroc", "Votre guide confirme l’heure exacte et le lieu de rendez-vous."], "es": ["Salida / recogida", "hora local de Marruecos", "Tu guía confirmará la hora exacta y el punto de encuentro."], "ar": ["وقت الانطلاق والاستلام", "بتوقيت المغرب", "سيؤكد المرشد الوقت الدقيق ومكان الالتقاء أو الوصول إلى المخيم."], "it": ["Partenza / prelievo", "ora locale del Marocco", "La guida confermerà l’orario esatto e il punto di incontro."]};
+  function showSchedule(){
+    const e=el("booking-schedule-window");if(!e)return;
+    const w=scheduleWindow(val("activity"));
+    e.hidden=!w;if(!w){e.textContent="";return;}
+    const language=el("site-language")?.value||"en", [label,tz,note]=scheduleCopy[language]||scheduleCopy.en;
+    const minimumCopy = {"en": "Minimum 2 guests.", "fr": "Minimum 2 personnes.", "es": "Mínimo 2 personas.", "ar": "الحد الأدنى شخصان.", "it": "Minimo 2 persone."};
+    const strong=document.createElement("bdi");strong.dir="ltr";strong.textContent=w;
+    e.replaceChildren(document.createTextNode(label+": "),strong,document.createTextNode(" ("+tz+"). "+note+(isPack(val("activity")) && !isEvening(val("activity")) ? " "+(minimumCopy[language]||minimumCopy.en) : "")));
+  }
+  const minGuests = a => (isPack(a) && !isEvening(a)) || a==="Traditional Moroccan Lunch" ? 2 : 1;
   const isBuggy = a => Object.prototype.hasOwnProperty.call(buggy,a);
   const el = id => document.getElementById(id);
   const val = id => el(id)?.value?.trim() || "";
@@ -53,7 +65,7 @@
     const base=activity.replace(/^Private /,"");
     if (packageSelected) {
       rows.push([people+" guest"+(people===1?"":"s")+" × "+mad(packages[activity]),people*packages[activity]]);
-      if(people<minGuests(activity)) pending.push("Lunch & Pool requires at least 2 guests. Choose lunch with an activity for a solo visit.");
+      if(people<minGuests(activity)) pending.push("This experience requires at least 2 guests.");
       if(hasQuad(activity)){
         count=Number(count); const baseCount=Math.ceil(people/2);
         if(!Number.isInteger(count)||count<baseCount||count>people) pending.push("Number of quads");
@@ -81,13 +93,13 @@
         if(Number.isFinite(unit))rows.push([people+" guests × "+mad(unit),people*unit]);
         else pending.push("Camel price");
       } else if(Object.prototype.hasOwnProperty.call(rates,activity)) {
-        if(people<minGuests(activity)) pending.push("Lunch & Pool requires at least 2 guests. Choose lunch with an activity for a solo visit.");
+        if(people<minGuests(activity)) pending.push("This experience requires at least 2 guests.");
         rows.push([people+" guests × "+mad(rates[activity]),people*rates[activity]]);
         if(privateMode)pending.push("Exclusive private experience supplement");
       } else pending.push("Activity price");
       if(transport==="paid"||transport==="outside"){
         if(activity==="Hot Air Balloon Ride"||people>18||transport==="outside") pending.push("Transport price to confirm");
-        else rows.push(["Private round-trip transport",people<=8?500:950]);
+        else rows.push(["Private round-trip transport",/^Private Camel Ride/.test(activity)&&people===2?300:people<=8?500:950]);
       }
     }
     const subtotal=rows.reduce((sum,row)=>sum+row[1],0);
@@ -119,7 +131,7 @@
     const selectedTransport = el("booking-transport")?.selectedOptions[0]?.textContent.trim() || "Not specified";
     const q = quote(activity,people,mode==="Private",transport,quadCount());
     const result = {name:val("customer-name"),phone:val("customer-phone"),activity,people,mode,
-      date:val("date"),option,transport,transportLabel:selectedTransport,notes:val("notes"),
+      date:val("date"),scheduleWindow:scheduleWindow(activity),option,transport,transportLabel:selectedTransport,notes:val("notes"),
       consent:!!el("review-followup-consent")?.checked,quote:q};
     const key = JSON.stringify(result);
     if (key !== signature) { signature=key; requestId=newRequestId(); }
@@ -153,7 +165,7 @@
     updateCount(reset);refresh();
   }
   function refresh() {
-    updateCount();
+    updateCount();showSchedule();
     const q=quote(val("activity"),Number(val("people")),/^Private /.test(val("activity")),val("booking-transport"),quadCount());
     el("booking-price").textContent=q.total===null ? (q.rows.length ? mad(q.subtotal)+" + quote" : "Price to confirm") : mad(q.total);
     el("booking-price-label").textContent=q.total===null ? "Known subtotal / quote" : "Estimated total to pay on arrival";
@@ -214,6 +226,7 @@
     field("Guest",s.name);field("Phone / WhatsApp",s.phone);field("Experience",s.activity);
     field("Date • Guests • Tour type",s.date+"   |   "+s.people+" guests   |   "+s.mode);
     field("Transport",s.transportLabel);
+    if(s.scheduleWindow)field("Departure / pickup window (Morocco local time)",s.scheduleWindow+" — exact time to be confirmed");
     if(s.option)field("Selected option",s.option);
     ctx.fillStyle="#f7efe6";ctx.fillRect(64,y-8,1112,167);
     text(s.quote.total===null?"KNOWN SUBTOTAL / QUOTE":"ESTIMATED TOTAL TO PAY ON ARRIVAL",88,y+35,muted,"700",23);
@@ -240,11 +253,12 @@
     }catch(error){console.error(error);el("booking-pdf-status").textContent="Could not generate PDF. Please try again.";}
     finally{button.disabled=false;}
   }
-  window.SDBooking={quote,snapshot,valid,refresh,updateTransport,createPDF};
+  window.SDBooking={quote,snapshot,valid,refresh,updateTransport,createPDF,scheduleWindow};
   document.addEventListener("DOMContentLoaded",()=>{
     const form=el("booking-form");if(!form)return;
     form.addEventListener("input",refresh);form.addEventListener("change",refresh);
     el("download-booking-pdf").addEventListener("click",download);
+    el("site-language")?.addEventListener("change",showSchedule);
     updateTransport(true);
   });
 })();
