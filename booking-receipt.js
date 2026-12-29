@@ -236,8 +236,8 @@
     if(s.quote.pending.length){for(const line of wrap("To confirm: "+s.quote.pending.join("; "),1112,24,2)){text(line,64,y,gold,"600",24);y+=29;}}
     if(s.notes&&y<1435){for(const line of wrap("Requests: "+s.notes,1112,24,Math.min(3,Math.floor((1500-y)/29)))){text(line,64,y,muted,"400",24);y+=29;}}
     ctx.fillStyle="#2e2118";ctx.fillRect(0,1540,1240,214);
-    text("PAYMENT: CASH ON ARRIVAL",64,1590,"#fff","700",30);
-    text("Send your request by WhatsApp or email. Only our reply confirms the booking.",64,1635,"#fff","400",24);
+    text("PAYMENT: CASH ON ARRIVAL (MAD OR EUR)",64,1590,"#fff","700",30);
+    text("EUR equivalent: confirm before the activity. Only our reply confirms the booking.",64,1635,"#fff","400",24);
     text("+212 640 140 173   •   sultansdesert@gmail.com",64,1685,"#f5d3af","600",27);
     return imagePDF(canvas);
   }

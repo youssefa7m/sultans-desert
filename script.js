@@ -73,7 +73,7 @@ document.addEventListener("DOMContentLoaded", () => {
       "Pickup area / requests: " + (notes || "Not specified"),
       "",
       "Please confirm availability, pickup details and final price.",
-      "Payment method: Cash on Arrival."
+      "Payment method: Cash on arrival (MAD or EUR). EUR equivalent can be confirmed before the activity."
     ].join("\n");
   }
 
