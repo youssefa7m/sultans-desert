@@ -70,7 +70,7 @@ document.addEventListener("DOMContentLoaded", () => {
       "Duration / option: " + (request.option || "Not specified"),
       "Transport: " + request.transportLabel,
       "Estimated amount: " + request.amount,
-      ...(activity==="Private Quad Ride — 1 Hour" ? ["Launch offer: 425 MAD per quad, first 10 confirmed bookings only; subject to confirmation."] : []),
+      ...(window.SDBooking.privateQuadOffer(activity) ? ["10% off private quad activity through 29 January 2027; transport excluded from discount. Subject to confirmation."] : []),
       "Pickup area / requests: " + (notes || "Not specified"),
       "",
       "Please confirm availability, pickup details and final price.",
@@ -93,7 +93,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const preselected = bookingParams.get("experience");
   if (preselected) {
     fillBooking(preselected, "", bookingParams.get("tour"));
-    if(preselected==="Private Quad Ride — 1 Hour"&&bookingParams.get("pickup")==="paid"){
+    if(["Private Quad Ride — 1 Hour","Private Quad Ride — 2 Hours"].includes(preselected)&&bookingParams.get("pickup")==="paid"){
       const pickup=document.getElementById("booking-transport");
       if(pickup&&Array.from(pickup.options).some(o=>o.value==="paid")){pickup.value="paid";window.SDBooking?.refresh();}
     }
@@ -1065,7 +1065,7 @@ document.addEventListener("DOMContentLoaded", () => {
       activity_name: activity,
       requested_date: requestedDate,
       party_size: partySize,
-      pickup_notes: [notes, request.option ? "Vehicle/option: " + request.option : "", request.scheduleWindow ? "Departure / pickup window (Morocco local time): " + request.scheduleWindow + " (exact time to be confirmed)" : "", "Booking reference: " + request.reference, "Transport: " + request.transportLabel, "Estimated amount: " + request.amount, activity==="Private Quad Ride — 1 Hour" ? "Offer: PRIVATE-QUAD-1H-LAUNCH (subject to confirmation)" : ""].filter(Boolean).join("\n"),
+      pickup_notes: [notes, request.option ? "Vehicle/option: " + request.option : "", request.scheduleWindow ? "Departure / pickup window (Morocco local time): " + request.scheduleWindow + " (exact time to be confirmed)" : "", "Booking reference: " + request.reference, "Transport: " + request.transportLabel, "Estimated amount: " + request.amount, window.SDBooking.privateQuadOffer(activity) ? "Offer: PRIVATE-QUAD-JAN29 (subject to confirmation)" : ""].filter(Boolean).join("\n"),
       review_opt_in: consentCheckbox.checked
     };
 

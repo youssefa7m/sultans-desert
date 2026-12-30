@@ -21,7 +21,18 @@
   const pickupTariffs = {"Quad 30 min + Camel 20 min":[0,340,180,120,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"Quad 1 hour + Camel 20 min":[0,320,140,60,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"Quad 30 min + Lunch":[0,320,140,60,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"Quad 1 hour + Lunch":[0,300,100,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"Quad 30 min + Camel + Lunch":[0,300,80,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"Quad 1 hour + Camel + Lunch":[0,300,40,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"Camel 20 min + Lunch":[0,300,140,10,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"Lunch + Pool":[0,300,140,10,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]};
   const rates = {"Camel Ride — 20 Minutes":100,"Camel Ride — 1 Hour":135,
     "Traditional Moroccan Lunch":150,"Moroccan Dinner and Show":180};
-  const quads = {"Quad Ride — 1 Hour":200,"Private Quad Ride — 1 Hour":425,"Private Quad Ride — 2 Hours":550};
+  const quads = {"Quad Ride — 1 Hour":200,"Private Quad Ride — 1 Hour":350,"Private Quad Ride — 2 Hours":450};
+  const isPrivateQuad = a => /^Private Quad Ride — (?:1 Hour|2 Hours)$/.test(a);
+  const privateQuadOfferActive = () => {
+    const d = new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Casablanca",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+    const v = Object.fromEntries(d.map(x=>[x.type,x.value]));
+    return v.year+v.month+v.day <= "20270129";
+  };
+  const privateQuadOffer = a => isPrivateQuad(a) && privateQuadOfferActive();
+  const privateQuadAmount = (a,people,count) => {
+    const standard = quads[a]*count+100*(people-count);
+    return privateQuadOffer(a) ? Math.round(standard*.9) : standard;
+  };
   const buggy = {"Private Standard Buggy — 2 Hours (without transport)":2000,
     "Private Standard Buggy — 2 Hours (with transport)":2500,
     "Private Top Buggy — 2 Hours (without transport)":3000,
@@ -87,7 +98,8 @@
         if(privateMode&&activity==="Quad Ride — 1 Hour")unit=450;
         count=Number(count);
         if(!Number.isInteger(count)||count<Math.ceil(people/2)||count>people) pending.push("Number of quads");
-        else rows.push([count+" quad"+(count===1?"":"s")+" × "+mad(unit)+(activity==="Private Quad Ride — 1 Hour"?" (launch offer)":"") ,count*unit]);
+        else if(isPrivateQuad(activity)) rows.push(["Private quad · "+people+" guest"+(people===1?"":"s")+" · "+count+" quad"+(count===1?"":"s")+(privateQuadOffer(activity)?" (10% offer)":""),privateQuadAmount(activity,people,count)]);
+        else rows.push([count+" quad"+(count===1?"":"s")+" × "+mad(unit),count*unit]);
       } else if(/^Camel Ride/.test(base)) {
         const unit=privateMode?(base.includes("20 Minutes")?150:180):rates[base];
         if(Number.isFinite(unit))rows.push([people+" guests × "+mad(unit),people*unit]);
@@ -99,7 +111,7 @@
       } else pending.push("Activity price");
       if(transport==="paid"||transport==="outside"){
         if(activity==="Hot Air Balloon Ride"||people>18||transport==="outside") pending.push("Transport price to confirm");
-        else if(activity==="Private Quad Ride — 1 Hour"){
+        else if(isPrivateQuad(activity)){
           if(people>5)pending.push("Private quad transport for 6 or more guests to confirm");
           else rows.push(["Private round-trip transport (booking total)",Math.max(300,people*100)]);
         } else rows.push(["Private round-trip transport",/^Private Camel Ride/.test(activity)&&people===2?300:people<=8?500:950]);
@@ -175,7 +187,7 @@
     const list=el("booking-price-lines");
     list.replaceChildren(...q.rows.map(([label, price])=>{const li=document.createElement("li");li.textContent=label+" · "+mad(price);return li;}));
     el("booking-price-note").textContent=q.pending.length ? q.pending.join("; ")+". Final price and availability are confirmed by Sultans Desert." : "Cash on arrival. No online payment. Availability and any special requests must be confirmed.";
-    const offer = el("private-quad-offer-note");if(offer){offer.hidden=val("activity")!=="Private Quad Ride — 1 Hour";}
+    const offer = el("private-quad-offer-note");if(offer){offer.hidden=!privateQuadOffer(val("activity"));}
   }
   // An image-backed A4 PDF preserves the logo and names in any language.
   // The PDF is generated entirely on-device, without a CDN or external API.
@@ -238,7 +250,7 @@
     y+=123;
     for(const line of wrap(s.quote.rows.map(([l,p])=>l+": "+mad(p)).join("  |  "),1112,26,3)){text(line,64,y,ink,"400",26);y+=32;}
     if(s.quote.pending.length){for(const line of wrap("To confirm: "+s.quote.pending.join("; "),1112,24,2)){text(line,64,y,gold,"600",24);y+=29;}}
-    if(s.activity==="Private Quad Ride — 1 Hour" && y<1400){text("Launch offer: first 10 confirmed bookings; availability to confirm.",64,y,gold,"600",24);y+=29;}
+    if(privateQuadOffer(s.activity) && y<1400){text("10% off private quad activity until Jan 29, 2027; transport excluded from discount.",64,y,gold,"600",22);y+=29;}
     if(s.notes&&y<1435){for(const line of wrap("Requests: "+s.notes,1112,24,Math.min(3,Math.floor((1500-y)/29)))){text(line,64,y,muted,"400",24);y+=29;}}
     ctx.fillStyle="#2e2118";ctx.fillRect(0,1540,1240,214);
     text("PAYMENT: CASH ON ARRIVAL (MAD OR EUR)",64,1590,"#fff","700",30);
@@ -258,9 +270,11 @@
     }catch(error){console.error(error);el("booking-pdf-status").textContent="Could not generate PDF. Please try again.";}
     finally{button.disabled=false;}
   }
-  window.SDBooking={quote,snapshot,valid,refresh,updateTransport,createPDF,scheduleWindow};
+  window.SDBooking={quote,snapshot,valid,refresh,updateTransport,createPDF,scheduleWindow,privateQuadOffer,privateQuadOfferActive};
   document.addEventListener("DOMContentLoaded",()=>{
     const form=el("booking-form");if(!form)return;
+    if(!privateQuadOfferActive()){document.querySelectorAll("[data-private-quad-discount]").forEach(node=>node.hidden=true);document.querySelectorAll("[data-private-quad-regular]").forEach(node=>node.hidden=false);}
+    
     form.addEventListener("input",refresh);form.addEventListener("change",refresh);
     el("download-booking-pdf").addEventListener("click",download);
     el("site-language")?.addEventListener("change",showSchedule);
