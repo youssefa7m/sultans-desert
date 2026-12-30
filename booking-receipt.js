@@ -53,6 +53,7 @@
     const strong=document.createElement("bdi");strong.dir="ltr";strong.textContent=w;
     e.replaceChildren(document.createTextNode(label+": "),strong,document.createTextNode(" ("+tz+"). "+note+(isPack(val("activity")) && !isEvening(val("activity")) ? " "+(minimumCopy[language]||minimumCopy.en) : "")));
   }
+  const maxGuests = a => isPrivateQuad(a) ? 15 : 30;
   const minGuests = a => (isPack(a) && !isEvening(a)) || a==="Traditional Moroccan Lunch" ? 2 : 1;
   const isBuggy = a => Object.prototype.hasOwnProperty.call(buggy,a);
   const el = id => document.getElementById(id);
@@ -69,6 +70,7 @@
   let signature, requestId;
   function quote(activity, people, privateMode, transport, count = Math.ceil(people/2)) {
     const rows = [], pending = [];
+    if(isPrivateQuad(activity) && people>15)return {rows,pending:["Private quad groups are limited to 15 guests."],total:null,subtotal:0};
     if (!activity || !Number.isInteger(people) || people < 1 || people > 30)
       return {rows,pending:["Select an experience and a valid number of guests."],total:null,subtotal:0};
     privateMode = privateMode || /^Private /.test(activity);
@@ -110,11 +112,10 @@
         if(privateMode)pending.push("Exclusive private experience supplement");
       } else pending.push("Activity price");
       if(transport==="paid"||transport==="outside"){
-        if(activity==="Hot Air Balloon Ride"||people>18||transport==="outside") pending.push("Transport price to confirm");
-        else if(isPrivateQuad(activity)){
-          if(people>5)pending.push("Private quad transport for 6 or more guests to confirm");
-          else rows.push(["Private round-trip transport (booking total)",Math.max(300,people*100)]);
-        } else rows.push(["Private round-trip transport",/^Private Camel Ride/.test(activity)&&people===2?300:people<=8?500:950]);
+        if(isPrivateQuad(activity)){
+          rows.push(["Private round-trip transport (group total)",people<=3?300:400]);
+          if(transport==="outside")pending.push("Outside Marrakech: additional 100–250 MAD per group depending on distance, to confirm");
+        } else if(activity==="Hot Air Balloon Ride"||people>18||transport==="outside") pending.push("Transport price to confirm"); else rows.push(["Private round-trip transport",/^Private Camel Ride/.test(activity)&&people===2?300:people<=8?500:950]);
       }
     }
     const subtotal=rows.reduce((sum,row)=>sum+row[1],0);
@@ -127,7 +128,7 @@
   function updateCount(reset=false){
     const activity=val("activity"),people=Number(val("people")),field=el("quad-count-field"),input=el("quad-count");
     if(!field||!input)return;
-    const enabled=hasQuad(activity)&&Number.isInteger(people)&&people>=1&&people<=30;
+    const enabled=hasQuad(activity)&&Number.isInteger(people)&&people>=1&&people<=maxGuests(activity);
     field.hidden=!enabled;input.disabled=!enabled;
     if(!enabled)return;
     const old=Number(input.value), min=Math.ceil(people/2),max=people;
@@ -147,7 +148,7 @@
     const q = quote(activity,people,mode==="Private",transport,quadCount());
     const result = {name:val("customer-name"),phone:val("customer-phone"),activity,people,mode,
       date:val("date"),scheduleWindow:scheduleWindow(activity),option,transport,transportLabel:selectedTransport,notes:val("notes"),
-      consent:!!el("review-followup-consent")?.checked,quote:q};
+      consent:!!el("review-followup-consent")?.checked,safetyConsent:window.SDSafety?.consent(activity)||null,quote:q};
     const key = JSON.stringify(result);
     if (key !== signature) { signature=key; requestId=newRequestId(); }
     result.id=requestId;
@@ -158,7 +159,7 @@
   function valid(s) {
     return el("booking-form").reportValidity() && s.name.length >= 2 &&
       s.phone.replace(/\D/g,"").length >= 8 && s.phone.replace(/\D/g,"").length <= 15 && s.activity && /^\d{4}-\d{2}-\d{2}$/.test(s.date) &&
-      Number.isInteger(s.people) && s.people>=minGuests(s.activity) && s.people<=30;
+      Number.isInteger(s.people) && s.people>=minGuests(s.activity) && s.people<=maxGuests(s.activity) && (!hasQuad(s.activity)||!!s.safetyConsent);
   }
   function updateTransport(reset) {
     const activity=val("activity"), transport=el("booking-transport");
@@ -180,7 +181,8 @@
     updateCount(reset);refresh();
   }
   function refresh() {
-    updateCount();showSchedule();
+    const peopleInput=el("people");if(peopleInput)peopleInput.max=String(maxGuests(val("activity")));
+    updateCount();showSchedule();window.SDSafety?.refresh();
     const q=quote(val("activity"),Number(val("people")),/^Private /.test(val("activity")),val("booking-transport"),quadCount());
     el("booking-price").textContent=q.total===null ? (q.rows.length ? mad(q.subtotal)+" + quote" : "Price to confirm") : mad(q.total);
     el("booking-price-label").textContent=q.total===null ? "Known subtotal / quote" : "Estimated total to pay on arrival";
@@ -192,18 +194,21 @@
   // An image-backed A4 PDF preserves the logo and names in any language.
   // The PDF is generated entirely on-device, without a CDN or external API.
   function imagePDF(canvas) {
-    const b64=canvas.toDataURL("image/jpeg",.95).split(",")[1];
-    const jpg=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
+    const canvases=Array.isArray(canvas)?canvas:[canvas];
+    const images=canvases.map(c=>Uint8Array.from(atob(c.toDataURL("image/jpeg",.95).split(",")[1]),ch=>ch.charCodeAt(0)));
     const encoder=new TextEncoder(), chunks=[], offsets=[0];let size=0;
     function add(s){const b=typeof s==="string"?encoder.encode(s):s;chunks.push(b);size+=b.length;}
     function obj(n,head,stream){offsets[n]=size;add(n+" 0 obj\n"+head);if(stream){add("\nstream\n");add(stream);add("\nendstream");}add("\nendobj\n");}
     add("%PDF-1.4\n");
     obj(1,"<< /Type /Catalog /Pages 2 0 R >>");
-    obj(2,"<< /Type /Pages /Count 1 /Kids [3 0 R] >>");
-    obj(3,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>");
-    obj(4,"<< /Type /XObject /Subtype /Image /Width "+canvas.width+" /Height "+canvas.height+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+jpg.length+" >>",jpg);
-    const ops=encoder.encode("q\n595.28 0 0 841.89 0 0 cm\n/Im0 Do\nQ\n");obj(5,"<< /Length "+ops.length+" >>",ops);
-    const xref=size;add("xref\n0 6\n0000000000 65535 f \n"+offsets.slice(1).map(n=>String(n).padStart(10,"0")+" 00000 n \n").join("")+"trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF\n");
+    obj(2,"<< /Type /Pages /Count "+canvases.length+" /Kids ["+canvases.map((_,i)=>(3+3*i)+" 0 R").join(" ")+"] >>");
+    canvases.forEach((c,i)=>{const n=3+3*i,jpg=images[i];
+      obj(n,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 "+(n+1)+" 0 R >> >> /Contents "+(n+2)+" 0 R >>");
+      obj(n+1,"<< /Type /XObject /Subtype /Image /Width "+c.width+" /Height "+c.height+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+jpg.length+" >>",jpg);
+      const ops=encoder.encode("q\n595.28 0 0 841.89 0 0 cm\n/Im0 Do\nQ\n");obj(n+2,"<< /Length "+ops.length+" >>",ops);
+    });
+    const count=3+3*canvases.length;
+    const xref=size;add("xref\n0 "+count+"\n0000000000 65535 f \n"+offsets.slice(1).map(n=>String(n).padStart(10,"0")+" 00000 n \n").join("")+"trailer\n<< /Size "+count+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF\n");
     return new Blob(chunks,{type:"application/pdf"});
   }
   async function createPDF(s) {
@@ -256,7 +261,26 @@
     text("PAYMENT: CASH ON ARRIVAL (MAD OR EUR)",64,1590,"#fff","700",30);
     text("EUR equivalent: confirm before the activity. Only our reply confirms the booking.",64,1635,"#fff","400",24);
     text("+212 640 140 173   •   sultansdesert@gmail.com",64,1685,"#f5d3af","600",27);
-    return imagePDF(canvas);
+    if(!s.safetyConsent)return imagePDF(canvas);
+    const second=document.createElement("canvas");second.width=1240;second.height=1754;
+    const c2=second.getContext("2d"),copy=window.SDSafety.getCopy(s.safetyConsent.lang),rtl=s.safetyConsent.lang==="ar";
+    c2.fillStyle="#fff";c2.fillRect(0,0,1240,1754);c2.fillStyle="#f7efe6";c2.fillRect(0,0,1240,190);
+    c2.drawImage(logo,64,16,166,150);c2.fillStyle=ink;c2.font="700 42px Arial,sans-serif";c2.fillText("SULTANS DESERT",260,88);
+    const x=rtl?1176:64;c2.textAlign=rtl?"right":"left";c2.direction=rtl?"rtl":"ltr";
+    let y2=245;
+    function block(v,size,weight,color,margin=16){
+      c2.font=weight+" "+size+"px Arial,sans-serif";c2.fillStyle=color;
+      const words=String(v).split(/\s+/),lines=[];let line="";
+      for(const w of words){const n=line?line+" "+w:w;if(c2.measureText(n).width>1112&&line){lines.push(line);line=w;}else line=n;}if(line)lines.push(line);
+      for(const l of lines){c2.fillText(l,x,y2);y2+=Math.round(size*1.29);}y2+=margin;
+    }
+    block(copy.title,37,"700",ink,15);block(copy.intro,27,"400",muted,22);
+    copy.rules.forEach((rule,i)=>block((i+1)+". "+rule,26,"400",ink,16));
+    c2.fillStyle="#e9f1e4";c2.fillRect(64,y2-8,1112,Math.min(200,1510-y2));y2+=30;
+    block(copy.accepted,29,"700","#40563b",5);block(copy.accept,25,"600",ink,8);
+    block(copy.ref+": "+s.reference,23,"600",muted,4);block(copy.date+": "+s.safetyConsent.at,22,"400",muted,4);
+    y2=Math.max(y2+12,1580);block(copy.footer,23,"400",muted,4);
+    return imagePDF([canvas,second]);
   }
   async function download() {
     const s=snapshot();
