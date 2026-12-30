@@ -61,7 +61,7 @@
       box.querySelector(".sd-safety-title").textContent=c.title;
       box.querySelector(".sd-safety-intro").textContent=c.intro;
       box.querySelector(".sd-safety-rules").replaceChildren(...c.rules.map(rule=>{const li=document.createElement("li");li.textContent=rule;return li;}));
-      box.dir=lang==="ar"?"rtl":"ltr";
+      box.dir=lang==="ar"?"rtl":"ltr";box.classList.add("notranslate");box.setAttribute("translate","no");
     }
     el("quad-safety-accept-label").textContent=c.accept;
   }
@@ -69,7 +69,8 @@
   function record(c){return c?"Quad safety rules accepted ("+c.version+", "+c.lang+", "+c.at+")":"";}
   document.addEventListener("DOMContentLoaded",()=>{
     el("quad-safety-accept")?.addEventListener("change",e=>{acceptedAt=e.target.checked?new Date().toISOString():null;});
-    el("site-language")?.addEventListener("change",refresh);refresh();
+    el("site-language")?.addEventListener("change",refresh);
+    new MutationObserver(refresh).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});refresh();
   });
   window.SDSafety={applies,refresh,consent,record,getCopy};
 })();
