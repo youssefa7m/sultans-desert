@@ -73,6 +73,7 @@ document.addEventListener("DOMContentLoaded", () => {
       ...(request.safetyConsent ? [window.SDSafety.record(request.safetyConsent)] : []),
       ...(window.SDBooking.privateQuadOffer(activity) ? ["10% off private quad activity through 29 January 2027; transport excluded from discount. Subject to confirmation."] : []),
       "Pickup area / requests: " + (notes || "Not specified"),
+      ...(window.SDCampaign?.label ? [window.SDCampaign.label] : []),
       "",
       "Please confirm availability, pickup details and final price.",
       "Payment method: Cash on arrival (MAD or EUR). EUR equivalent can be confirmed before the activity."
@@ -166,8 +167,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (!number) return;
 
+      const campaign = window.SDCampaign?.label;
       window.open(
-        "https://wa.me/" + number,
+        "https://wa.me/" + number + (campaign ? "?text=" + encodeURIComponent("Bonjour Sultans Desert !\n" + campaign) : ""),
         "_blank",
         "noopener,noreferrer"
       );
@@ -1066,7 +1068,7 @@ document.addEventListener("DOMContentLoaded", () => {
       activity_name: activity,
       requested_date: requestedDate,
       party_size: partySize,
-      pickup_notes: [notes, request.option ? "Vehicle/option: " + request.option : "", request.scheduleWindow ? "Departure / pickup window (Morocco local time): " + request.scheduleWindow + " (exact time to be confirmed)" : "", "Booking reference: " + request.reference, "Transport: " + request.transportLabel, "Estimated amount: " + request.amount, window.SDSafety.record(request.safetyConsent), window.SDBooking.privateQuadOffer(activity) ? "Offer: PRIVATE-QUAD-JAN29 (subject to confirmation)" : ""].filter(Boolean).join("\n"),
+      pickup_notes: [notes, window.SDCampaign?.label, request.option ? "Vehicle/option: " + request.option : "", request.scheduleWindow ? "Departure / pickup window (Morocco local time): " + request.scheduleWindow + " (exact time to be confirmed)" : "", "Booking reference: " + request.reference, "Transport: " + request.transportLabel, "Estimated amount: " + request.amount, window.SDSafety.record(request.safetyConsent), window.SDBooking.privateQuadOffer(activity) ? "Offer: PRIVATE-QUAD-JAN29 (subject to confirmation)" : ""].filter(Boolean).join("\n"),
       review_opt_in: consentCheckbox.checked
     };
 
