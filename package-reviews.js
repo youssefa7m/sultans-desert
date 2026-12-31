@@ -14,7 +14,8 @@ const packs = ['Quad 30 min + Camel 20 min','Quad 1 hour + Camel 20 min','Quad 3
 function lang(){
  const requested = new URLSearchParams(location.search).get('lang');
  const path = location.pathname.match(/\/(fr|es|ar|it)-/);
- return labels[requested] && requested || path?.[1] || (labels[document.documentElement.lang] ? document.documentElement.lang : 'en');
+ let saved; try { if (document.querySelector('[data-sd-package-reviews][data-review-home=true]') && /\/(?:index\.html)?$/.test(location.pathname)) saved=localStorage.getItem('sultans-desert-language'); } catch (_) {}
+ return labels[requested] && requested || path?.[1] || (labels[saved] && saved) || (labels[document.documentElement.lang] ? document.documentElement.lang : 'en');
 }
 const l = lang(), t = labels[l];
 const words = {
@@ -33,7 +34,7 @@ async function apiCall(path,init={}){
 }
 const root=document.querySelector('[data-sd-package-reviews]');
 if(!root)return;
-root.dir=l==='ar'?'rtl':'ltr';root.lang=l;
+root.dir=l==='ar'?'rtl':'ltr';root.lang=l;root.setAttribute('translate','no');
 root.classList.add('sd-rv-section');
 const configured=(root.dataset.packNames||'').split('|').filter(Boolean);
 const home=root.dataset.reviewHome==='true';
@@ -52,7 +53,7 @@ let summaries=[];
 const grid=el('div','sd-rv-grid');grid.setAttribute('aria-live','polite');root.append(grid);
 const more=el('button','sd-rv-more',t.more);more.type='button';more.hidden=true;root.append(more);
 const top=home?el('a','sd-rv-top'):null;
-if(top){top.href='#reviews';const hero=document.querySelector('.hero h1')||document.querySelector('h1');hero?.insertAdjacentElement('afterend',top)}
+if(top){top.hidden=true;top.setAttribute('translate','no');top.href='#reviews';const hero=document.querySelector('.hero h1')||document.querySelector('h1');hero?.insertAdjacentElement('afterend',top)}
 function describe(rows){
  const n=rows.reduce((a,r)=>a+Number(r.review_count),0);
  const total=rows.reduce((a,r)=>a+Number(r.review_count)*Number(r.average_rating),0);
@@ -63,7 +64,7 @@ function renderSummary(){
  const s=describe(selected?summaries.filter(x=>x.package_name===selected):summaries);
  const describeText=v=>v.n?('★ '+v.avg.toLocaleString(l,{minimumFractionDigits:1,maximumFractionDigits:1})+' / 5 · '+v.n.toLocaleString(l)+' '+(v.n===1?t.review:t.reviews)):t.no;
  summary.textContent=describeText(s);
- if(top)top.textContent=describeText(all);
+ if(top){top.hidden=!all.n;top.textContent=all.n?describeText(all):'';}
 }
 async function getStats(){summaries=await apiCall('rpc/package_review_stats',{method:'POST',body:'{}'});renderSummary()}
 function card(r){
@@ -127,5 +128,5 @@ function buildForm(){
  });
 }
 buildForm();
-(async()=>{try{await getStats()}catch{summary.textContent=t.unavailable;if(top)top.textContent=t.unavailable}await load()})();
+(async()=>{try{await getStats()}catch{summary.textContent=t.unavailable;if(top)top.hidden=true}await load()})();
 })();
