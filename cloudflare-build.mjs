@@ -16,6 +16,7 @@ for(const f of files){
    const schema={"@context":"https://schema.org","@type":"Organization","@id":base.href+'#organization',"name":"Sultans Desert","url":base.href,"logo":base.href+'logo.png',"email":"sultansdesert@gmail.com","telephone":"+212640140173"};
    if(!s.includes('"@type":"Organization"'))s=s.replace('</head>',`<script type="application/ld+json">${JSON.stringify(schema)}</script></head>`);
   }
+  if(/^(?:index|(?:fr|es|ar|it)-index|(?:fr-|es-|ar-|it-)?package-[a-z0-9-]+)\.html$/.test(f.name)) s=s.replace('</body>','<script defer src="live-package-photos.js?v=20270101"></script></body>');
   bytes=Buffer.from(s);
  }
  fs.writeFileSync(path.join(out,f.name),bytes);
