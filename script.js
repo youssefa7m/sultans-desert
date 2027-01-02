@@ -133,6 +133,7 @@ document.addEventListener("DOMContentLoaded", () => {
       "https://wa.me/" + number +
       "?text=" + encodeURIComponent(message);
 
+    window.SDAds?.whatsapp();
     window.open(url, "_blank", "noopener,noreferrer");
   }
 
@@ -168,6 +169,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!number) return;
 
       const campaign = window.SDCampaign?.label;
+      window.SDAds?.whatsapp();
       window.open(
         "https://wa.me/" + number + (campaign ? "?text=" + encodeURIComponent("Bonjour Sultans Desert !\n" + campaign) : ""),
         "_blank",
@@ -1092,6 +1094,11 @@ document.addEventListener("DOMContentLoaded", () => {
         console.warn(
           "Booking request was not saved."
         );
+      } else if (response.status === 201) {
+        // The server confirms a newly saved request, not a click or redirect.
+        response.json().then(result => {
+          if (result?.recorded === true) window.SDAds?.booking(request.id);
+        }).catch(() => {});
       }
     })
     .catch((error) => {

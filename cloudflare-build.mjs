@@ -12,6 +12,7 @@ for(const f of files){
  let bytes=fs.readFileSync(path.join(root,f.name));
  if(/\.(html|xml|txt)$/i.test(f.name)){
   let s=rebase(bytes.toString('utf8'));
+  if(/\.html$/i.test(f.name)) s=s.replace(/<\/head>/i,'<script defer src="ads-measurement.js?v=20270102"></script></head>').replace(/script\.js\?v=20261231ads/g,'script.js?v=20270102ads');
   if(/^(?:index|(?:fr|es|ar|it)-index)\.html$/.test(f.name)){
    const schema={"@context":"https://schema.org","@type":"Organization","@id":base.href+'#organization',"name":"Sultans Desert","url":base.href,"logo":base.href+'logo.png',"email":"sultansdesert@gmail.com","telephone":"+212640140173"};
    if(!s.includes('"@type":"Organization"'))s=s.replace('</head>',`<script type="application/ld+json">${JSON.stringify(schema)}</script></head>`);
