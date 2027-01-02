@@ -62,7 +62,7 @@ document.addEventListener("DOMContentLoaded", () => {
       "Booking reference: " + request.reference,
       "Full name: " + name,
       "Phone / WhatsApp: " + phone,
-      "Activity: " + activity,
+      "Activity: " + activity.replace(/^Quad 1 hour(?= \+)/, "Quad 40–45 min"),
       "Tour type: " + tourMode(),
       "Preferred date: " + date,
       ...(request.scheduleWindow ? ["Departure / pickup window (Morocco local time): " + request.scheduleWindow + " (exact time to be confirmed)"] : []),

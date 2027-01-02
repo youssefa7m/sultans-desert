@@ -27,7 +27,7 @@
     document.getElementById('notes').placeholder=a[8];
     [...opts.querySelectorAll('optgroup')].forEach((o,i)=>{o.label=a[10+i];o.setAttribute('translate','no')});
     opts.setAttribute('translate','no');opts.classList.add('notranslate');
-    const terms=[[/Private/g,u[9]],[/Standard Buggy/g,u[13]],[/Top Buggy/g,u[14]],[/Hot Air Balloon Ride/g,u[15]],[/\bQuad\b|\bquad\b/g,u[0]],[/30 min(?:utes)?/g,u[1]],[/1 hour/g,u[2]],[/2 hours|2h/g,u[3]],[/Camel|camel/g,u[4]],[/20 min(?:utes)?/g,u[5]],[/Lunch/g,u[6]],[/Dinner/g,u[7]],[/Pool/g,u[8]],[/guided/g,u[10]],[/without transport/g,u[12]],[/with transport|transport included/g,u[11]],[/DH\/person/g,'MAD/'+u[16]]];
+    const terms=[[/Private/g,u[9]],[/Standard Buggy/g,u[13]],[/Top Buggy/g,u[14]],[/Hot Air Balloon Ride/g,u[15]],[/\bQuad\b|\bquad\b/g,u[0]],[/40–45 min/g,l==="ar"?"40–45 دقيقة":"40–45 min"],[/30 min(?:utes)?/g,u[1]],[/1 hour/g,u[2]],[/2 hours|2h/g,u[3]],[/Camel|camel/g,u[4]],[/20 min(?:utes)?/g,u[5]],[/Lunch/g,u[6]],[/Dinner/g,u[7]],[/Pool/g,u[8]],[/guided/g,u[10]],[/without transport/g,u[12]],[/with transport|transport included/g,u[11]],[/DH\/person/g,'MAD/'+u[16]]];
     const re=new RegExp(terms.map(([r])=>r.source).join('|'),'g');
     [...opts.options].forEach((o,i)=>mark(o,i===0?a[9]:originals[i].replace(re,x=>terms.find(([r])=>new RegExp('^(?:'+r.source+')$').test(x))[1])));
     set('#download-booking-pdf',a[12]);

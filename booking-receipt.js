@@ -244,7 +244,7 @@
       text(label.toUpperCase(),64,y,muted,"700",22);y+=30;
       for(const line of wrap(value,1110,30,2)){text(line,64,y,ink,"600",30);y+=35;}y+=11;
     }
-    field("Guest",s.name);field("Phone / WhatsApp",s.phone);field("Experience",s.activity);
+    field("Guest",s.name);field("Phone / WhatsApp",s.phone);field("Experience",s.activity.replace(/^Quad 1 hour(?= \+)/,"Quad 40–45 min"));
     field("Date • Guests • Tour type",s.date+"   |   "+s.people+" guests   |   "+s.mode);
     field("Transport",s.transportLabel);
     if(s.scheduleWindow)field("Departure / pickup window (Morocco local time)",s.scheduleWindow+" — exact time to be confirmed");
